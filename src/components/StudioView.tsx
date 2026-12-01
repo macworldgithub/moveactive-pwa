@@ -1,26 +1,23 @@
 import {
   ArrowRight,
   BadgeCheck,
-  BarChart3,
   Calendar,
   CheckCircle2,
   Copy,
   ChevronRight,
   ClipboardCheck,
-  Eye,
-  ExternalLink,
   Link2,
   Play,
-  Search,
   ShoppingBag,
   Store,
   UsersRound,
-  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ASSETS } from '../assets/images';
+import { ASSETS, photo } from '../assets/images';
 import { DEMO_PRODUCTS } from '../data/demoData';
+import { AdminContent } from './AdminContent';
+import { AdminWorkspacePage } from './AdminWorkspacePage';
 import type { ActivityEntry, MovementClass, StudioTab } from '../types/demo';
 
 interface StudioViewProps {
@@ -46,17 +43,12 @@ const WEEK = [
   { day: 'Sun', height: 76 },
 ];
 
-const INSTRUCTORS = [
-  { name: 'Mia Chen', focus: 'Reformer Pilates · Foundations', image: ASSETS.studioReformer },
-  { name: 'Sophie Hart', focus: 'Slow flow · Breathwork', image: ASSETS.studioBreath },
-  { name: 'Alex Morgan', focus: 'Mobility · Recovery', image: ASSETS.curatedStudio },
-];
 function StudioPageHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: ReactNode; subtitle: string }) {
   return (
     <section className="ma-page-header">
       <div className="ma-eyebrow">{eyebrow}</div>
       <div className="ma-title-row">
-        <h2 className="ma-display-title">{title}</h2>
+        <h1 className="ma-display-title">{title}</h1>
         <span className="ma-status-pill"><span className="ma-dot-sage" aria-hidden="true" />Studio demo</span>
       </div>
       <p className="ma-page-subtitle">{subtitle}</p>
@@ -69,14 +61,13 @@ function StudioOverview({
   demoOrders,
   demoSessionsCompleted,
   onSelectTab,
-  onUpdatePartnerProfile,
-}: Pick<StudioViewProps, 'activities' | 'demoOrders' | 'demoSessionsCompleted' | 'onSelectTab' | 'onUpdatePartnerProfile'>) {
+}: Pick<StudioViewProps, 'activities' | 'demoOrders' | 'demoSessionsCompleted' | 'onSelectTab'>) {
   const [copied, setCopied] = useState(false);
   const visibleActivities = activities.slice(0, 4);
 
   const shareReferral = async () => {
     try {
-      await navigator.clipboard?.writeText('MOVE-CORE-124');
+      await navigator.clipboard?.writeText('CORE10');
     } catch {
       // Keep the referral action usable in browsers without clipboard permission.
     }
@@ -89,7 +80,7 @@ function StudioOverview({
       <section className="ma-page-header studio-welcome">
         <div className="ma-eyebrow">YOUR STUDIO, CONNECTED</div>
         <div className="ma-title-row">
-          <h2 className="ma-display-title">Good things<br />are moving.</h2>
+          <h1 className="ma-display-title">Good things are moving.</h1>
           <span className="ma-status-pill"><span className="ma-dot-sage" aria-hidden="true" />Studio demo</span>
         </div>
         <p className="ma-page-subtitle">A considered view of your movement community.</p>
@@ -117,7 +108,7 @@ function StudioOverview({
       <section className="ma-curated-card studio-feature-card" aria-label="Studio profile feature">
         <div className="ma-curated-body">
           <div><div className="ma-curated-eyebrow">MADE FOR YOUR<br />COMMUNITY</div><h3 className="ma-curated-heading">Your space.<br />A wider<br />community.</h3><p className="ma-curated-copy">Bring your studio to life with a thoughtful profile, considered classes and essentials that support every practice.</p></div>
-          <button type="button" className="ma-white-cta" onClick={() => { onUpdatePartnerProfile(); onSelectTab('profile'); }}><span>Edit your profile</span><ArrowRight size={16} /></button>
+          <button type="button" className="ma-white-cta" onClick={() => onSelectTab('profile')}><span>Edit your profile</span><ArrowRight size={16} /></button>
         </div>
         <div className="ma-curated-media"><img src={ASSETS.curatedStudio} alt="A warm, quiet movement studio" /></div>
       </section>
@@ -125,7 +116,7 @@ function StudioOverview({
       <section className="ma-card studio-activity-card">
         <h3 className="ma-card-title">A little activity</h3>
         <p className="ma-card-subtitle">Actions recorded in the shared demo</p>
-        <button type="button" className="ma-text-link" onClick={() => onSelectTab('schedule')}><span>View all</span><ArrowRight size={15} /></button>
+        <button type="button" className="ma-text-link" onClick={() => onSelectTab('reports')}><span>View all</span><ArrowRight size={15} /></button>
         {visibleActivities.length ? <div className="ma-activity-list">{visibleActivities.map((item) => <div className="ma-activity-item" key={item.id}><div className="ma-activity-main"><span className="ma-activity-title">{item.title}</span><span className="ma-activity-meta">{item.detail} · {item.timestampLabel}</span></div><span className="ma-role-chip">{item.perspective}</span></div>)}</div> : <div className="ma-empty-state"><div className="ma-empty-icon-box" aria-hidden="true"><ArrowRight size={20} /></div><h4 className="ma-empty-title">A fresh start</h4><p className="ma-empty-copy">Complete a session, update a partner or place a demo order. Your shared activity will appear here.</p></div>}
       </section>
 
@@ -135,7 +126,7 @@ function StudioOverview({
         <div className="studio-step-list">
           <button type="button" className="studio-step" onClick={() => onSelectTab('profile')}><Store size={19} /><span><strong>Review your studio profile</strong><small>Make your first impression count</small></span><ChevronRight size={19} /></button>
           <button type="button" className="studio-step" onClick={() => onSelectTab('content')}><Play size={19} /><span><strong>Give a draft its moment</strong><small>Review and publish a seeded session</small></span><ChevronRight size={19} /></button>
-          <button type="button" className="studio-step" onClick={() => void shareReferral()}><Link2 size={19} /><span><strong>{copied ? 'Referral code copied' : 'Share a little movement'}</strong><small>{copied ? 'MOVE-CORE-124 is ready to share' : 'Copy your studio referral code'}</small></span>{copied ? <ClipboardCheck size={18} /> : <ChevronRight size={19} />}</button>
+          <button type="button" className="studio-step" onClick={() => void shareReferral()}><Link2 size={19} /><span><strong>{copied ? 'Referral code copied' : 'Share a little movement'}</strong><small>{copied ? 'CORE10 is ready to share' : 'Copy your studio referral code'}</small></span>{copied ? <ClipboardCheck size={18} /> : <ChevronRight size={19} />}</button>
         </div>
       </section>
     </div>
@@ -176,7 +167,7 @@ function StudioProfileScreen({
       </section>
 
       <article className="studio-public-card">
-        <div className="studio-public-photo"><img src="/core-collective-studio.jpg" alt="A member practising reformer Pilates at Core Collective" /></div>
+        <div className="studio-public-photo"><img src={ASSETS.curatedStudio} alt="A member practising reformer Pilates at Core Collective" /></div>
         <div className="studio-public-content">
           <span className="ma-pill-status approved"><BadgeCheck size={14} />Approved demo partner</span>
           <h3>{profile.name || 'Your studio name'}</h3>
@@ -189,61 +180,43 @@ function StudioProfileScreen({
   );
 }
 
-function StudioContentLibrary({
-  classes,
-  onTogglePublished,
-}: {
-  classes: MovementClass[];
-  onTogglePublished: (classId: string) => void;
-}) {
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
-  const [preview, setPreview] = useState<MovementClass | null>(null);
-  const content = classes.filter((item) => {
-    const matchesQuery = `${item.title} ${item.studioName} ${item.modality}`.toLowerCase().includes(query.toLowerCase());
-    const matchesFilter = filter === 'all' || (filter === 'published' ? item.published : !item.published);
-    return matchesQuery && matchesFilter;
-  });
-
-  return (
-    <div className="ma-stack studio-content-page">
-      <StudioPageHeader eyebrow="YOUR STUDIO, CONNECTED" title={<>Content.</>} subtitle="Thoughtful movement, ready to be discovered." />
-      <section className="studio-content-tools" aria-label="Search studio content">
-        <label className="studio-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions or instructors" aria-label="Search sessions or instructors" /></label>
-        <select className="studio-content-filter" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} aria-label="Filter content">
-          <option value="all">All content</option><option value="published">Published</option><option value="draft">Drafts</option>
-        </select>
-        <p className="studio-content-note">Seeded content library · Publishing changes the shared User experience immediately. Video playback and uploads are not connected.</p>
-      </section>
-
-      {content.length ? <section className="studio-content-list" aria-label="Studio content library">{content.map((item) => <article className="studio-content-card" key={item.id}>
-        <div className="studio-content-cover"><img src={item.image} alt="" /><button className="studio-preview-orb" type="button" aria-label={`Preview ${item.title}`} onClick={() => setPreview(item)}><Eye size={22} /></button><span className="studio-content-duration">{item.durationMin} min · seeded</span></div>
-        <div className="studio-content-body">
-          <div className="studio-content-badges"><span className={`ma-pill-status ${item.published ? 'approved' : 'pending'}`}>{item.published ? 'Published' : 'Draft'}</span>{item.premium && <span className="studio-premium"><span>✧</span> Premium</span>}</div>
-          <h3>{item.title}</h3>
-          <p className="studio-content-byline">{item.studioName} · {item.modality}</p>
-          {!!item.essentials?.length && <div className="studio-essentials"><span className="ma-eyebrow">TAGGED ESSENTIALS</span>{item.essentials.map((essential) => <div className="studio-essential" key={`${item.id}-${essential.name}`}><img src={essential.image} alt="" /><span><strong>{essential.name}</strong><small>{essential.variant}</small></span></div>)}</div>}
-          <div className="studio-content-actions"><button type="button" className="ma-btn-soft" onClick={() => setPreview(item)}>Preview <Eye size={15} /></button><button type="button" className={item.published ? 'ma-btn-soft' : 'ma-btn-plum'} onClick={() => onTogglePublished(item.id)}>{item.published ? <>Unpublish <X size={15} /></> : <>Publish <ExternalLink size={15} /></>}</button></div>
-        </div>
-      </article>)}</section> : <section className="ma-card studio-content-empty"><Search size={22} /><h3>No sessions found</h3><p>Try another title, instructor or content filter.</p></section>}
-
-      {preview && <div className="ma-modal-backdrop" role="presentation" onClick={() => setPreview(null)}><section className="ma-modal studio-preview-modal" role="dialog" aria-modal="true" aria-labelledby="studio-preview-title" onClick={(event) => event.stopPropagation()}><div className="ma-modal-head"><h3 className="ma-card-title" id="studio-preview-title">Session preview</h3><button type="button" className="ma-icon-circle-btn" onClick={() => setPreview(null)} aria-label="Close preview"><X size={18} /></button></div><img className="studio-preview-image" src={preview.image} alt="" /><span className="ma-pill-status approved">{preview.published ? 'Published' : 'Draft'} · {preview.durationMin} min</span><h4>{preview.title}</h4><p>{preview.studioName} · {preview.modality}</p><small>Video playback is not connected in this demo.</small></section></div>}
-    </div>
-  );
-}
-
 function StudioReferrals() {
-  const [copied, setCopied] = useState(false);
-  const copyReferral = async () => {
-    try { await navigator.clipboard?.writeText('MOVE-CORE-124'); } catch { /* Clipboard may be unavailable in a preview environment. */ }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
-  };
-  return <div className="ma-stack"><StudioPageHeader eyebrow="GROW YOUR COMMUNITY" title={<>Pass it<br />along.</>} subtitle="Invite your people to find their next favorite way to move." /><section className="ma-card studio-referral-card"><div className="studio-referral-icon"><Link2 size={21} /></div><h3 className="ma-card-title">Your studio referral link</h3><p className="ma-card-subtitle">Share this with your community and welcome them into MoveActive.</p><div className="studio-referral-code"><span>moveactive.app/studio/core-collective</span><button type="button" onClick={() => void copyReferral()}>{copied ? <ClipboardCheck size={17} /> : <Copy size={17} />}<span>{copied ? 'Copied' : 'Copy'}</span></button></div><p className="studio-content-note">Demo link · no external invitations are sent.</p></section><section className="ma-kpi-grid studio-referral-metrics"><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Link visits</span><ExternalLink className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">48</div><div className="ma-kpi-caption">Seeded illustration · not live analytics</div></article><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">New members</span><UsersRound className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">12</div><div className="ma-kpi-caption">Seeded illustration · not live analytics</div></article></section></div>;
+  const [copyStatus, setCopyStatus] = useState('');
+  async function copy(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyStatus(code + ' copied');
+    } catch {
+      setCopyStatus('Copy unavailable. Select the referral code to copy it.');
+    }
+  }
+  return <div className="ma-stack">
+    <StudioPageHeader eyebrow="GROW YOUR COMMUNITY" title="Referrals." subtitle="Invite your people to find their next favourite way to move." />
+    <section className="ma-card"><h2 className="ma-card-title">A small code. A meaningful connection.</h2><p className="ma-card-subtitle">Share a demo referral code with your movement community.</p></section>
+    {([['Core Collective', 'CORE10'], ['Mia Chen', 'MIA10']] as const).map(([name, code]) => <section className="ma-card studio-referral-card" key={code}>
+      <h2 className="ma-card-title">{name}</h2>
+      <div className="studio-referral-code"><span>{code}</span><button type="button" aria-label={'Copy ' + code} onClick={() => void copy(code)}><Copy size={17} /> Copy referral code</button></div>
+    </section>)}
+    <p role="status">{copyStatus}</p>
+  </div>;
 }
 
-function StudioReports({ demoOrders, demoSessionsCompleted }: { demoOrders: number; demoSessionsCompleted: number }) {
-  return <div className="ma-stack"><StudioPageHeader eyebrow="A CLEARER PICTURE" title={<>Studio<br />reports.</>} subtitle="A considered look at how your community is moving." /><section className="ma-kpi-grid"><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Profile views</span><UsersRound className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">286</div><div className="ma-kpi-caption">Seeded illustration · this month</div></article><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Session starts</span><Play className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">124</div><div className="ma-kpi-caption">Seeded illustration · this month</div></article><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Demo orders</span><ShoppingBag className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">{demoOrders}</div><div className="ma-kpi-caption">Shared demo activity</div></article><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Sessions completed</span><CheckCircle2 className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">{demoSessionsCompleted}</div><div className="ma-kpi-caption">Shared demo activity</div></article></section><section className="ma-card"><div className="ma-chart-title-row"><div><h3 className="ma-card-title">Session starts</h3><p className="ma-card-subtitle">Illustrative activity this week</p></div><BarChart3 className="ma-kpi-icon" size={20} /></div><div className="studio-report-bars">{WEEK.map((day) => <div key={day.day}><span style={{ height: `${day.height}%` }} className={day.peak ? 'peak' : ''} /><small>{day.day}</small></div>)}</div><div className="studio-report-footnote">Seeded studio report · illustrative only</div></section></div>;
+function StudioInstructors() {
+  const [editing, setEditing] = useState(false);
+  const [focus, setFocus] = useState('Reformer Pilates · Foundations');
+  const [draft, setDraft] = useState(focus);
+  return <div className="ma-stack">
+    <StudioPageHeader eyebrow="YOUR PEOPLE" title="Instructors." subtitle="The people who make every class feel like your space." />
+    <section className="ma-card">
+      <div className="ma-queue-left"><div className="ma-queue-thumb"><img src={photo('instructor.jpg', ASSETS.studioReformer)} alt="" /></div>
+        <div><h2 className="ma-card-title">Mia Chen</h2><p className="ma-card-subtitle">{focus}</p></div>
+      </div>
+      {editing ? <form className="ma-stack studio-profile-form" onSubmit={(event) => { event.preventDefault(); setFocus(draft.trim()); setEditing(false); }}>
+        <label className="studio-field">Specialty<input value={draft} onChange={(event) => setDraft(event.target.value)} required /></label>
+        <div className="studio-content-actions"><button className="ma-btn-plum" type="submit" disabled={!draft.trim()}>Save local preview</button><button className="ma-btn-soft" type="button" onClick={() => setEditing(false)}>Cancel</button></div>
+      </form> : <button className="ma-btn-soft" type="button" onClick={() => { setDraft(focus); setEditing(true); }}>Edit local preview</button>}
+    </section>
+  </div>;
 }
 
 export function StudioView(props: StudioViewProps) {
@@ -261,21 +234,15 @@ export function StudioView(props: StudioViewProps) {
     return <StudioProfileScreen profile={profile} isDirty={profileIsDirty} onChange={(field, value) => { setProfile((current) => ({ ...current, [field]: value })); setProfileIsDirty(true); }} onSave={() => { onUpdatePartnerProfile(); setProfileIsDirty(false); }} />;
   }
 
-  if (activeTab === 'instructors') {
-    return <div className="ma-stack"><StudioPageHeader eyebrow="YOUR PEOPLE" title={<>Meet your<br />instructors.</>} subtitle="The people who make every class feel like your space." /><section className="studio-instructor-list">{INSTRUCTORS.map((instructor) => <article className="ma-partner-card" key={instructor.name}><div className="ma-queue-left"><div className="ma-queue-thumb"><img src={instructor.image} alt="" /></div><div className="ma-queue-info"><h3 className="ma-queue-name">{instructor.name}</h3><p className="ma-queue-meta">{instructor.focus}</p></div></div><span className="ma-pill-status approved"><span className="ma-dot-sage" />Active</span></article>)}</section><section className="ma-card"><h3 className="ma-card-title">A great team, growing</h3><p className="ma-card-subtitle">Instructor profiles are seeded for this interactive studio demo.</p></section></div>;
-  }
+  if (activeTab === 'instructors') return <StudioInstructors />;
 
   if (activeTab === 'content') {
-    return <StudioContentLibrary classes={classes} onTogglePublished={onTogglePublished} />;
+    return <AdminContent studio classes={classes.filter((item) => item.studioName === 'Mia Chen')} onTogglePublished={onTogglePublished} />;
   }
 
-  if (activeTab === 'referrals') {
-    return <StudioReferrals />;
-  }
+  if (activeTab === 'referrals') return <StudioReferrals />;
 
-  if (activeTab === 'reports') {
-    return <StudioReports demoOrders={demoOrders} demoSessionsCompleted={demoSessionsCompleted} />;
-  }
+  if (activeTab === 'reports') return <AdminWorkspacePage tab="attribution" activities={props.activities} studio />;
 
   if (activeTab === 'schedule') {
     return <div className="ma-stack"><StudioPageHeader eyebrow="STUDIO SCHEDULE" title={<>Weekly<br />rhythm.</>} subtitle="Host a demo session to update shared community activity." />{classes.map((item) => <article key={item.id} className="ma-partner-card"><div className="ma-queue-left"><div className="ma-queue-thumb"><img src={item.image} alt={item.title} /></div><div className="ma-queue-info"><h3 className="ma-queue-name">{item.title}</h3><p className="ma-queue-meta">{item.modality} · {item.durationMin} min · {item.level}</p></div></div><button type="button" className="ma-btn-plum" onClick={() => onCompleteSession(item.title)}><CheckCircle2 size={15} /><span>Log session</span></button></article>)}</div>;

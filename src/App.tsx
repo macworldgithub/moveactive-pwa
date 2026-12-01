@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { AdminWorkspacePage } from './components/AdminWorkspacePage';
 import { AdminContent } from './components/AdminContent';
 import { AdminOverview } from './components/AdminOverview';
 import { AdminPartners } from './components/AdminPartners';
 import { DemoInfoModal } from './components/DemoInfoModal';
 import { ExperienceBar } from './components/ExperienceBar';
 import { StudioView } from './components/StudioView';
-import { UserView } from './components/UserView';
+import { UserView, type BagItem } from './components/UserView';
 import { WorkspaceHeader } from './components/WorkspaceHeader';
 import { InstallBanner } from './components/InstallBanner';
 import { usePwaInstall } from './hooks/usePwaInstall';
@@ -25,10 +26,13 @@ function formatNowTime(): string {
 }
 
 export function App() {
-  const [perspective, setPerspective] = useState<Perspective>('admin');
+  const [perspective, setPerspective] = useState<Perspective>('user');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [studioTab, setStudioTab] = useState<StudioTab>('overview');
   const [userTab, setUserTab] = useState<UserTab>('explore');
+  const [saved, setSaved] = useState<string[]>([]);
+  const [bag, setBag] = useState<BagItem[]>([]);
+  const [location, setLocation] = useState('Prahran');
   const [infoOpen, setInfoOpen] = useState(false);
 
   const [demoState, setDemoState] = useState<SharedDemoState>(createInitialDemoState);
@@ -36,6 +40,10 @@ export function App() {
     window.localStorage.getItem('moveactive-install-dismissed') === 'true'
   );
   const pwa = usePwaInstall();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [perspective, userTab, studioTab, adminTab]);
 
   const pushActivity = (
     title: string,
@@ -51,11 +59,24 @@ export function App() {
 
   const handleResetDemo = () => {
     setDemoState(createInitialDemoState());
+    setSaved([]);
+    setBag([]);
+    setLocation('Prahran');
   };
 
   const dismissInstallBanner = () => {
     window.localStorage.setItem('moveactive-install-dismissed', 'true');
     setInstallBannerDismissed(true);
+  };
+
+  const selectUserTab = (tab: UserTab) => {
+    setUserTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openShop = () => {
+    setPerspective('user');
+    selectUserTab('orders');
   };
 
   const handleApprovePartner = (partnerId: string) => {
@@ -123,7 +144,7 @@ export function App() {
   };
 
   const handleCompleteSession = (classTitle: string, source: Perspective) => {
-    setDemoState((prev) => ({
+    setDemoState((prev) => prev.activities.some((entry) => entry.title === 'Completed demo session' && entry.detail === classTitle) ? prev : ({
       ...prev,
       demoSessionsCompleted: prev.demoSessionsCompleted + 1,
       activities: [
@@ -162,7 +183,7 @@ export function App() {
     <div className="ma-shell">
       <ExperienceBar
         perspective={perspective}
-        onChangePerspective={setPerspective}
+        onChangePerspective={(next) => { setPerspective(next); window.scrollTo({ top: 0, behavior: 'instant' }); }}
         onOpenInfo={() => setInfoOpen(true)}
         onResetDemo={handleResetDemo}
       />
@@ -174,19 +195,11 @@ export function App() {
         </div>
       )}
 
-      <WorkspaceHeader
-        perspective={perspective}
-        adminTab={adminTab}
-        studioTab={studioTab}
-        userTab={userTab}
-        pendingReviewCount={pendingReviewCount}
-        demoOrdersCount={demoState.demoOrders}
-        onSelectAdminTab={setAdminTab}
-        onSelectStudioTab={setStudioTab}
-        onSelectUserTab={setUserTab}
-      />
-
-      <main className="ma-main">
+      {perspective !== 'user' && <div className="ma-workspace">
+        {perspective === 'admin'
+          ? <WorkspaceHeader perspective="admin" activeTab={adminTab} pendingReviewCount={pendingReviewCount} onSelectTab={(tab) => { setAdminTab(tab); window.scrollTo({ top: 0, behavior: 'instant' }); }} />
+          : <WorkspaceHeader perspective="studio" activeTab={studioTab} pendingReviewCount={pendingReviewCount} onSelectTab={(tab) => { setStudioTab(tab); window.scrollTo({ top: 0, behavior: 'instant' }); }} />}
+        <main className="ma-main">
         {perspective === 'admin' && adminTab === 'overview' && (
           <AdminOverview
             demoOrders={demoState.demoOrders}
@@ -213,6 +226,10 @@ export function App() {
           />
         )}
 
+        {perspective === 'admin' && (adminTab === 'orders' || adminTab === 'attribution' || adminTab === 'settings') && (
+          <AdminWorkspacePage tab={adminTab} activities={demoState.activities} onShop={openShop} />
+        )}
+
         {perspective === 'studio' && (
           <StudioView
             activeTab={studioTab}
@@ -228,18 +245,26 @@ export function App() {
           />
         )}
 
-        {perspective === 'user' && (
+        </main>
+      </div>}
+      {perspective === 'user' && (
           <UserView
             activeTab={userTab}
+            onSelectTab={selectUserTab}
+            orderNames={demoState.activities.filter((entry) => entry.title === 'Placed demo order' && entry.perspective === 'user').map((entry) => entry.detail)}
+            saved={saved}
+            onToggleSaved={(id) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
+            bag={bag}
+            onChangeBag={setBag}
+            location={location}
+            onChangeLocation={setLocation}
             partners={demoState.partners}
             classes={demoState.classes}
-            demoOrders={demoState.demoOrders}
             demoSessionsCompleted={demoState.demoSessionsCompleted}
             onCompleteSession={(title) => handleCompleteSession(title, 'user')}
             onPlaceDemoOrder={(name) => handlePlaceDemoOrder(name, 'user')}
           />
         )}
-      </main>
 
       <InstallBanner
         canPromptInstall={pwa.canPromptInstall}
@@ -255,9 +280,9 @@ export function App() {
         onDismissOfflineReady={pwa.dismissOfflineReady}
       />
 
-      <footer className="ma-footer">
+      {perspective !== 'user' && <footer className="ma-footer">
         <div className="ma-footer-line">Move well. Feel good. Stay connected.</div>
-      </footer>
+      </footer>}
 
       <DemoInfoModal
         isOpen={infoOpen}

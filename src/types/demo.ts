@@ -1,8 +1,8 @@
 export type Perspective = 'admin' | 'studio' | 'user';
 
-export type AdminTab = 'overview' | 'partners' | 'content';
+export type AdminTab = 'overview' | 'partners' | 'content' | 'orders' | 'attribution' | 'settings';
 export type StudioTab = 'overview' | 'profile' | 'instructors' | 'content' | 'referrals' | 'reports' | 'schedule' | 'orders';
-export type UserTab = 'explore' | 'sessions' | 'orders';
+export type UserTab = 'explore' | 'sessions' | 'studios' | 'orders' | 'you';
 
 export type PartnerStatus = 'awaiting_review' | 'approved';
 

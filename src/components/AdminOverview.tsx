@@ -41,11 +41,7 @@ export function AdminOverview({
       <section className="ma-page-header" aria-label="The partner perspective">
         <div className="ma-eyebrow">THE PARTNER PERSPECTIVE</div>
         <div className="ma-title-row">
-          <h2 className="ma-display-title">
-            A little
-            <br />
-            perspective.
-          </h2>
+          <h1 className="ma-display-title">A little perspective.</h1>
           <span className="ma-status-pill">
             <span className="ma-dot-sage" aria-hidden="true" />
             Admin demo

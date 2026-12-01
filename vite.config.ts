@@ -41,25 +41,9 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
-        shortcuts: [
-          {
-            name: 'Log Workout',
-            short_name: 'Log',
-            description: 'Quickly log a new activity session',
-            url: '/?action=log',
-            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
-          },
-          {
-            name: 'Workout Timer',
-            short_name: 'Timer',
-            description: 'Start a live workout stopwatch',
-            url: '/?action=timer',
-            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
-          },
-        ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,jpg,webp,svg,woff2}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
