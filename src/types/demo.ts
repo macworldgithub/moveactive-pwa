@@ -1,7 +1,7 @@
 export type Perspective = 'admin' | 'studio' | 'user';
 
 export type AdminTab = 'overview' | 'partners' | 'content';
-export type StudioTab = 'overview' | 'schedule' | 'orders';
+export type StudioTab = 'overview' | 'profile' | 'instructors' | 'content' | 'referrals' | 'reports' | 'schedule' | 'orders';
 export type UserTab = 'explore' | 'sessions' | 'orders';
 
 export type PartnerStatus = 'awaiting_review' | 'approved';
@@ -26,6 +26,8 @@ export interface MovementClass {
   level: string;
   image: string;
   published: boolean;
+  premium?: boolean;
+  essentials?: { name: string; variant: string; image: string }[];
 }
 
 export interface DemoProduct {

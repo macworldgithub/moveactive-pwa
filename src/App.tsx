@@ -9,6 +9,7 @@ import { UserView } from './components/UserView';
 import { WorkspaceHeader } from './components/WorkspaceHeader';
 import { InstallBanner } from './components/InstallBanner';
 import { usePwaInstall } from './hooks/usePwaInstall';
+import { Sparkles } from 'lucide-react';
 import { createInitialDemoState } from './data/demoData';
 import type {
   ActivityEntry,
@@ -98,7 +99,7 @@ export function App() {
     });
   };
 
-  const handleTogglePublishedClass = (classId: string) => {
+  const handleTogglePublishedClass = (classId: string, source: Perspective = 'admin') => {
     setDemoState((prev) => {
       const target = prev.classes.find((c) => c.id === classId);
       if (!target) return prev;
@@ -113,7 +114,7 @@ export function App() {
           pushActivity(
             `${nextPublished ? 'Published' : 'Unpublished'} class · ${target.title}`,
             target.studioName,
-            'admin'
+            source
           ),
           ...prev.activities,
         ],
@@ -147,7 +148,7 @@ export function App() {
     setDemoState((prev) => ({
       ...prev,
       activities: [
-        pushActivity('Updated studio details', 'Stillness Studio · South Yarra', 'studio'),
+        pushActivity('Updated studio details', 'Core Collective · Prahran', 'studio'),
         ...prev.activities,
       ],
     }));
@@ -165,6 +166,13 @@ export function App() {
         onOpenInfo={() => setInfoOpen(true)}
         onResetDemo={handleResetDemo}
       />
+
+      {perspective === 'studio' && (
+        <div className="studio-notice">
+          <Sparkles size={16} strokeWidth={1.8} aria-hidden="true" />
+          <span>Exploratory studio portal: Beyond original lean MVP</span>
+        </div>
+      )}
 
       <WorkspaceHeader
         perspective={perspective}
@@ -209,11 +217,14 @@ export function App() {
           <StudioView
             activeTab={studioTab}
             classes={demoState.classes}
+            activities={demoState.activities}
             demoOrders={demoState.demoOrders}
             demoSessionsCompleted={demoState.demoSessionsCompleted}
+            onSelectTab={setStudioTab}
             onUpdatePartnerProfile={handleUpdatePartnerProfile}
             onPlaceDemoOrder={(name) => handlePlaceDemoOrder(name, 'studio')}
             onCompleteSession={(title) => handleCompleteSession(title, 'studio')}
+            onTogglePublished={(id) => handleTogglePublishedClass(id, 'studio')}
           />
         )}
 

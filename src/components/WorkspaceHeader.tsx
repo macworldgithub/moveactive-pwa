@@ -1,12 +1,17 @@
 import {
   Calendar,
+  BarChart3,
   Compass,
+  FileText,
   LayoutGrid,
+  Link2,
   Play,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Store,
+  UsersRound,
+  UserRound,
 } from 'lucide-react';
 import type { AdminTab, Perspective, StudioTab, UserTab } from '../types/demo';
 
@@ -42,8 +47,8 @@ export function WorkspaceHeader({
         }
       : perspective === 'studio'
         ? {
-            title: 'Stillness Studio',
-            subtitle: 'Partner portal · Demo',
+          title: 'Core Collective',
+          subtitle: 'Studio workspace · Demo',
             icon: <Store size={20} strokeWidth={1.75} />,
           }
         : {
@@ -113,6 +118,46 @@ export function WorkspaceHeader({
             >
               <LayoutGrid size={16} strokeWidth={1.8} />
               <span>Overview</span>
+            </button>
+            <button
+              type="button"
+              className={`ma-subnav-tab ${studioTab === 'profile' ? 'active' : ''}`}
+              onClick={() => onSelectStudioTab('profile')}
+            >
+              <UserRound size={16} strokeWidth={1.8} />
+              <span>Profile</span>
+            </button>
+            <button
+              type="button"
+              className={`ma-subnav-tab ${studioTab === 'instructors' ? 'active' : ''}`}
+              onClick={() => onSelectStudioTab('instructors')}
+            >
+              <UsersRound size={16} strokeWidth={1.8} />
+              <span>Instructors</span>
+            </button>
+            <button
+              type="button"
+              className={`ma-subnav-tab ${studioTab === 'content' ? 'active' : ''}`}
+              onClick={() => onSelectStudioTab('content')}
+            >
+              <FileText size={16} strokeWidth={1.8} />
+              <span>Content</span>
+            </button>
+            <button
+              type="button"
+              className={`ma-subnav-tab ${studioTab === 'referrals' ? 'active' : ''}`}
+              onClick={() => onSelectStudioTab('referrals')}
+            >
+              <Link2 size={16} strokeWidth={1.8} />
+              <span>Referrals</span>
+            </button>
+            <button
+              type="button"
+              className={`ma-subnav-tab ${studioTab === 'reports' ? 'active' : ''}`}
+              onClick={() => onSelectStudioTab('reports')}
+            >
+              <BarChart3 size={16} strokeWidth={1.8} />
+              <span>Reports</span>
             </button>
             <button
               type="button"
