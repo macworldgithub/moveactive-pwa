@@ -19,29 +19,7 @@ export function createInitialDemoState(): SharedDemoState {
   return {
     demoOrders: 0,
     demoSessionsCompleted: 0,
-    activities: [
-      {
-        id: 'seed-act-1',
-        title: 'Updated Form & Feeling',
-        detail: 'Partner workspace',
-        perspective: 'studio',
-        timestampLabel: '2 Dec, 12:26 pm',
-      },
-      {
-        id: 'seed-act-2',
-        title: 'Updated Core Collective',
-        detail: 'Partner workspace',
-        perspective: 'studio',
-        timestampLabel: '2 Dec, 12:26 pm',
-      },
-      {
-        id: 'seed-act-3',
-        title: 'Updated Core Collective',
-        detail: 'Partner workspace',
-        perspective: 'studio',
-        timestampLabel: '2 Dec, 12:25 pm',
-      },
-    ],
+    activities: [],
     orders: [],
     completedSessionIds: [],
     savedIds: [],
@@ -51,7 +29,7 @@ export function createInitialDemoState(): SharedDemoState {
     partners: [
       { id: 'partner-stillness', name: 'Core Collective', location: 'Prahran', specialty: 'Reformer & Mat Pilates', status: 'approved', image: ASSETS.curatedStudio, classesPerWeek: 34, featured: true, description: 'A little space to reconnect. Thoughtful reformer and mat classes, experienced instructors and a warm welcome — wherever you are in your practice.' },
       { id: 'partner-light-loom', name: 'Still Movement', location: 'South Yarra', specialty: 'Mat Pilates', status: 'approved', image: ASSETS.studioReformer, classesPerWeek: 22, featured: false, description: 'Strength without the rush. A calm, welcoming studio for mindful movement and everyday progress.' },
-      { id: 'partner-form-feeling', name: 'Form & Feeling', location: 'Richmond', specialty: 'Reformer Pilates', status: 'approved', image: ASSETS.lifestyle, classesPerWeek: 28, featured: false, description: 'Your neighbourhood reformer space. Small classes and considered movement, with room to grow.' },
+      { id: 'partner-form-feeling', name: 'Form & Feeling', location: 'Richmond', specialty: 'Reformer Pilates', status: 'awaiting_review', image: ASSETS.lifestyle, classesPerWeek: 28, featured: false, description: 'Your neighbourhood reformer space. Small classes and considered movement, with room to grow.' },
     ],
     classes: [
       { id: 'class-1', title: 'Your full-body reset', studioName: 'Mia Chen', durationMin: 15, modality: 'Reformer', level: 'Beginner', image: ASSETS.studioReformer, published: true, partnerId: 'partner-stillness', essentials: essentials('pink-socks', 'reformer-mat') },
@@ -60,16 +38,5 @@ export function createInitialDemoState(): SharedDemoState {
       { id: 'class-morning', title: 'Morning mat ritual', studioName: 'Sophie James', durationMin: 12, modality: 'Mat Pilates', level: 'Beginner', image: ASSETS.lifestyle, published: true, premium: true, partnerId: 'partner-light-loom', essentials: essentials('yoga-mat') },
       { id: 'class-3', title: 'The mindful movement edit', studioName: 'Mia Chen', durationMin: 25, modality: 'Reformer', level: 'All levels', image: ASSETS.studioReformer, published: false, partnerId: 'partner-stillness', essentials: essentials('pink-socks') },
     ],
-  };
-}
-
-export function createFreshDemoState(): SharedDemoState {
-  const initial = createInitialDemoState();
-  return {
-    ...initial,
-    activities: [],
-    partners: initial.partners.map((p) =>
-      p.id === 'partner-form-feeling' ? { ...p, status: 'awaiting_review' } : p
-    ),
   };
 }

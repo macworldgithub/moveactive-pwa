@@ -1,17 +1,8 @@
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  CheckCircle2,
-  Play,
-  ShoppingBag,
-  Store,
-  Users,
-} from 'lucide-react';
+import { ArrowUpRight, Check, CheckCircle2, Play, ShoppingBag, Users } from 'lucide-react';
 import { ASSETS } from '../assets/images';
 import { SEEDED_METRICS, WEEKLY_BAR_SERIES } from '../data/demoData';
 import type { ActivityEntry, PartnerStudio } from '../types/demo';
+import { ActivityFeed } from './AdminContent';
 
 interface AdminOverviewProps {
   demoOrders: number;
@@ -23,19 +14,6 @@ interface AdminOverviewProps {
   onViewActivity: () => void;
 }
 
-function renderActivityIcon(item: ActivityEntry) {
-  if (item.orderId || item.title.toLowerCase().includes('order')) {
-    return <ShoppingBag size={17} strokeWidth={1.75} />;
-  }
-  if (item.title.toLowerCase().includes('session')) {
-    return <CheckCircle2 size={17} strokeWidth={1.75} />;
-  }
-  if (item.title.toLowerCase().includes('publish')) {
-    return <Play size={17} strokeWidth={1.75} />;
-  }
-  return <Store size={17} strokeWidth={1.75} />;
-}
-
 export function AdminOverview({
   demoOrders,
   demoSessionsCompleted,
@@ -45,265 +23,122 @@ export function AdminOverview({
   onExplorePartners,
   onViewActivity,
 }: AdminOverviewProps) {
-  const pendingPartners = partners.filter((p) => p.status === 'awaiting_review');
-  const visibleActivities = activities.slice(0, 4);
+  const pendingPartners = partners.filter((partner) => partner.status === 'awaiting_review');
+  const metrics = [
+    { label: 'Community members', value: SEEDED_METRICS.communityMembers.toLocaleString('en-AU'), caption: 'Seeded illustration · not live analytics', Icon: Users },
+    { label: 'Minutes of movement', value: SEEDED_METRICS.movementMinutes.toLocaleString('en-AU'), caption: 'Seeded illustration · not live analytics', Icon: Play },
+    { label: 'Demo orders', value: demoOrders, caption: 'Shared demo state · all sources', Icon: ShoppingBag },
+    { label: 'Demo sessions completed', value: demoSessionsCompleted, caption: 'Shared demo state · unique sessions', Icon: CheckCircle2 },
+  ];
 
   return (
-    <div className="ma-stack ma-admin-overview">
-      {/* Section Header */}
-      <section className="ma-page-header" aria-label="The partner perspective">
-        <div className="ma-eyebrow">THE PARTNER PERSPECTIVE</div>
-        <div className="ma-title-row">
-          <h1 className="ma-display-title">
-            A little
-            <br />
-            perspective.
-          </h1>
-          <span className="ma-status-pill">
-            <span className="ma-dot-sage" aria-hidden="true" />
-            Admin demo
-          </span>
+    <div className="admin-overview">
+      <header className="admin-overview-heading">
+        <div>
+          <p className="ma-eyebrow">THE PARTNER PERSPECTIVE</p>
+          <h1 className="ma-display-title">A little perspective.</h1>
+          <p className="ma-page-subtitle">A considered view of your movement community.</p>
         </div>
-        <p className="ma-page-subtitle">A considered view of your movement community.</p>
-      </section>
+        <span className="ma-status-pill"><span className="ma-dot-sage" aria-hidden="true" />Admin demo</span>
+      </header>
 
-      {/* 2x2 KPI Stat Cards */}
       <section className="ma-kpi-grid" aria-label="Community metrics">
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">
-              Community
-              <br />
-              members
-            </span>
-            <Users className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
-          </div>
-          <div className="ma-kpi-value">{SEEDED_METRICS.communityMembers.toLocaleString()}</div>
-          <div className="ma-kpi-caption">Seeded illustration · not live analytics</div>
-        </article>
-
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">
-              Minutes of
-              <br />
-              movement
-            </span>
-            <Play className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
-          </div>
-          <div className="ma-kpi-value">{SEEDED_METRICS.movementMinutes.toLocaleString()}</div>
-          <div className="ma-kpi-caption">Seeded illustration · not live analytics</div>
-        </article>
-
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">Demo orders</span>
-            <ShoppingBag className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
-          </div>
-          <div className="ma-kpi-value">{demoOrders}</div>
-          <div className="ma-kpi-caption">Shared demo state · all sources</div>
-        </article>
-
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">
-              Demo sessions
-              <br />
-              completed
-            </span>
-            <CheckCircle2 className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
-          </div>
-          <div className="ma-kpi-value">{demoSessionsCompleted}</div>
-          <div className="ma-kpi-caption">Shared demo state · all sources</div>
-        </article>
+        {metrics.map(({ label, value, caption, Icon }) => (
+          <article className="ma-kpi-card" key={label}>
+            <div className="ma-kpi-top">
+              <span className="ma-kpi-label">{label}</span>
+              <Icon className="ma-kpi-icon" size={17} strokeWidth={1.4} aria-hidden="true" />
+            </div>
+            <strong className="ma-kpi-value">{value}</strong>
+            <span className="ma-kpi-caption">{caption}</span>
+          </article>
+        ))}
       </section>
 
-      {/* Room to grow Chart Card */}
-      <section className="ma-card" aria-label="Weekly session starts chart">
-        <h3 className="ma-card-title">Room to grow.</h3>
-        <p className="ma-card-subtitle">An illustrative week of session starts</p>
-        <span className="ma-tag-pill">Seeded example</span>
-
-        <div className="ma-chart-stat-row">
-          <span className="ma-chart-big-num">{SEEDED_METRICS.weeklyStartsTotal}</span>
-          <div className="ma-chart-stat-desc">
-            illustrative session starts
-            <br />
-            not connected to demo activity
-          </div>
-        </div>
-
-        <div
-          className="ma-chart-area"
-          role="img"
-          aria-label="Bar chart showing Mon through Sun illustrative session starts with Saturday peak"
-        >
-          <div className="ma-chart-gridlines">
-            <div className="ma-chart-line" />
-            <div className="ma-chart-line" />
-            <div className="ma-chart-line" />
-            <div className="ma-chart-line" />
-            <div className="ma-chart-line" />
-
-            <div className="ma-chart-bars-layer">
-              {WEEKLY_BAR_SERIES.map((bar) => (
-                <div key={bar.day} className="ma-bar-col">
-                  <div
-                    className={`ma-bar ${bar.isPeak ? 'peak' : ''}`}
-                    style={{ height: `${bar.heightPct}%` }}
-                    title={`${bar.day}: illustrative activity`}
-                  />
-                </div>
-              ))}
+      <div className="admin-overview-feature-row">
+        <section className="ma-card admin-overview-chart" aria-labelledby="overview-chart-title">
+          <header className="admin-overview-card-head">
+            <div>
+              <h2 className="ma-card-title" id="overview-chart-title">Room to grow.</h2>
+              <p className="ma-card-subtitle">An illustrative week of session starts</p>
             </div>
+            <span className="ma-tag-pill">Seeded example</span>
+          </header>
+          <div className="ma-chart-stat-row">
+            <strong className="ma-chart-big-num">{SEEDED_METRICS.weeklyStartsTotal}</strong>
+            <span className="ma-chart-stat-desc">illustrative session starts<br />not connected to demo activity</span>
           </div>
-
-          <div className="ma-chart-days" aria-hidden="true">
-            {WEEKLY_BAR_SERIES.map((bar) => (
-              <span key={bar.day} className="ma-chart-day">
-                {bar.day}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="ma-chart-footer">
-          <span className="ma-chart-legend">
-            <span className="ma-dot-sage-soft" aria-hidden="true" />
-            Seeded movement trend
-          </span>
-          <span>Illustrative only</span>
-        </div>
-      </section>
-
-      {/* Curated Connections Editorial Split Card */}
-      <section className="ma-curated-card" aria-label="Curated connections">
-        <div className="ma-curated-body">
-          <div>
-            <div className="ma-curated-eyebrow">
-              CURATED
-              <br />
-              CONNECTIONS
-            </div>
-            <h3 className="ma-curated-heading">
-              The right
-              <br />
-              spaces.
-              <br />
-              The right
-              <br />
-              feeling.
-            </h3>
-            <p className="ma-curated-copy">
-              Thoughtful partners are at the heart of the experience. Review their spaces and help the
-              community find its next favourite.
-            </p>
-          </div>
-
-          <button type="button" className="ma-white-cta" onClick={onExplorePartners}>
-            <span>Explore partners</span>
-            <ArrowRight size={15} strokeWidth={1.8} />
-          </button>
-        </div>
-
-        <div className="ma-curated-media">
-          <img
-            src={ASSETS.lifestyle}
-            alt="Movement member holding a rolled studio mat"
-          />
-        </div>
-      </section>
-
-      {/* A Little Activity Card */}
-      <section className="ma-card" aria-label="A little activity">
-        <h3 className="ma-card-title">A little activity</h3>
-        <p className="ma-card-subtitle">Actions recorded in the shared demo</p>
-        <button
-          type="button"
-          className="ma-text-link"
-          onClick={onViewActivity}
-        >
-          <span>View all</span>
-          <ArrowUpRight size={15} strokeWidth={1.8} />
-        </button>
-
-        {activities.length === 0 ? (
-          <div className="ma-empty-state">
-            <div className="ma-empty-icon-box" aria-hidden="true">
-              <ArrowDownLeft size={20} strokeWidth={1.75} />
-            </div>
-            <h4 className="ma-empty-title">A fresh start</h4>
-            <p className="ma-empty-copy">
-              Complete a session, update a partner or place a demo order. Your shared activity will
-              appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="ma-activity-list">
-            {visibleActivities.map((item) => (
-              <div key={item.id} className="ma-activity-item">
-                <div className="ma-activity-left">
-                  <div className="ma-activity-icon-box" aria-hidden="true">
-                    {renderActivityIcon(item)}
-                  </div>
-                  <div className="ma-activity-main">
-                    <span className="ma-activity-title">{item.title}</span>
-                    <span className="ma-activity-meta">
-                      {item.detail} · {item.timestampLabel}
-                    </span>
-                  </div>
-                </div>
-                <span className="ma-role-chip">
-                  {item.perspective.charAt(0).toUpperCase() + item.perspective.slice(1)}
-                </span>
+          <div className="admin-overview-bars" role="img" aria-label="Seeded illustrative session starts across Monday to Sunday. This chart is not live data.">
+            {WEEKLY_BAR_SERIES.map(({ day, heightPct, isPeak }) => (
+              <div className="ma-bar-col" key={day}>
+                <span className={isPeak ? 'ma-bar peak' : 'ma-bar'} style={{ height: heightPct + '%' }} />
+                <span className="ma-chart-day">{day}</span>
               </div>
             ))}
           </div>
-        )}
-      </section>
+          <div className="ma-chart-footer">
+            <span className="ma-chart-legend"><span className="ma-dot-sage-soft" aria-hidden="true" />Seeded movement trend</span>
+            <span>Illustrative only</span>
+          </div>
+        </section>
 
-      {/* The Review Queue Card */}
-      <section className="ma-card" aria-label="The review queue">
-        <h3 className="ma-card-title">The review queue</h3>
-        <p className="ma-card-subtitle">Seeded partner applications</p>
+        <section className="admin-overview-editorial" aria-labelledby="overview-partners-title">
+          <p className="ma-eyebrow">CURATED CONNECTIONS</p>
+          <h2 id="overview-partners-title">The right spaces.<br />The right feeling.</h2>
+          <p>Thoughtful partners are at the heart of the experience. Review their spaces and help the community find its next favourite.</p>
+          <button type="button" className="ma-white-cta" onClick={onExplorePartners}>
+            Explore partners <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
+          <img src={ASSETS.lifestyle} alt="A considered Pilates studio environment" />
+        </section>
+      </div>
 
-        {pendingPartners.length > 0 ? (
-          <div className="ma-queue-list">
-            {pendingPartners.map((partner) => (
-              <div key={partner.id} className="ma-queue-item">
-                <div className="ma-queue-left">
-                  <div className="ma-queue-thumb">
-                    <img src={partner.image} alt={partner.name} />
-                  </div>
+      <div className="admin-overview-detail-row">
+        <section className="ma-card admin-overview-activity" aria-labelledby="overview-activity-title">
+          <header className="admin-overview-card-head">
+            <div>
+              <h2 className="ma-card-title" id="overview-activity-title">A little activity</h2>
+              <p className="ma-card-subtitle">Actions recorded in the shared demo</p>
+            </div>
+            <button type="button" className="ma-text-link" onClick={onViewActivity}>
+              View all <ArrowUpRight size={13} aria-hidden="true" />
+            </button>
+          </header>
+          <ActivityFeed activities={activities.slice(0, 4)} />
+        </section>
+
+        <section className="ma-card admin-overview-queue" aria-labelledby="overview-queue-title">
+          <header className="admin-overview-card-head">
+            <div>
+              <h2 className="ma-card-title" id="overview-queue-title">The review queue</h2>
+              <p className="ma-card-subtitle">Seeded partner applications</p>
+            </div>
+          </header>
+
+          {pendingPartners.length ? (
+            <ul className="ma-queue-list">
+              {pendingPartners.map((partner) => (
+                <li className="ma-queue-item" key={partner.id}>
+                  <img className="ma-queue-thumb" src={partner.image} alt="" />
                   <div className="ma-queue-info">
-                    <h4 className="ma-queue-name">{partner.name}</h4>
+                    <strong className="ma-queue-name">{partner.name}</strong>
                     <p className="ma-queue-meta">{partner.location} · Awaiting review</p>
                   </div>
-                </div>
-
-                <button
-                  type="button"
-                  className="ma-btn-plum"
-                  onClick={() => onApprovePartner(partner.id)}
-                >
-                  <span>Approve</span>
-                  <Check size={15} strokeWidth={2} />
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="ma-empty-state" style={{ paddingTop: 34, paddingBottom: 16 }}>
-            <div className="ma-empty-icon-box" aria-hidden="true">
-              <CheckCircle2 size={20} strokeWidth={1.75} />
+                  <button type="button" className="ma-btn-plum" onClick={() => onApprovePartner(partner.id)}>
+                    Approve <Check size={14} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="ma-empty-state">
+              <span className="ma-empty-icon-box" aria-hidden="true"><CheckCircle2 size={22} /></span>
+              <h3 className="ma-empty-title">All caught up</h3>
+              <p className="ma-empty-copy">Every seeded studio has been approved in this demo.</p>
             </div>
-            <h4 className="ma-empty-title">All caught up</h4>
-            <p className="ma-empty-copy">
-              Every seeded studio has been approved in this demo.
-            </p>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

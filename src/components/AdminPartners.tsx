@@ -14,3 +14,5 @@ export function AdminPartners({ partners, onApprovePartner, onToggleFeature }: A
 
 
 
+
+
