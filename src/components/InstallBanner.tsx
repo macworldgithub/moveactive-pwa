@@ -35,7 +35,7 @@ export function InstallBanner({
             <RefreshCw size={18} className="banner-icon" />
             <div>
               <strong>Update available</strong>
-              <span>Reload to apply the latest Moveactive features.</span>
+              <span>Reload to apply the latest MoveActive features.</span>
             </div>
           </div>
           <div className="banner-actions">
@@ -55,7 +55,7 @@ export function InstallBanner({
             <CheckCircle2 size={18} className="banner-icon" />
             <div>
               <strong>Ready for offline use</strong>
-              <span>Moveactive is cached locally and works without an internet connection.</span>
+              <span>MoveActive is cached locally and works without an internet connection.</span>
             </div>
           </div>
           <button type="button" className="icon-btn" onClick={onDismissOfflineReady} aria-label="Dismiss notice">
@@ -71,9 +71,9 @@ export function InstallBanner({
               <Smartphone size={20} />
             </div>
             <div>
-              <strong>Install Moveactive App</strong>
+              <strong>Install MoveActive App</strong>
               {canPromptInstall ? (
-                <span>Add to your home screen or desktop for instant launch and offline tracking.</span>
+                <span>Add to your home screen or desktop for instant launch and offline access.</span>
               ) : (
                 <span>
                   Tap <Share size={13} className="inline-icon" /> <strong>Share</strong> in Safari, then choose{' '}
