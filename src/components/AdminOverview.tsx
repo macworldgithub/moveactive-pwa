@@ -8,7 +8,6 @@ import {
   ShoppingBag,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
 import { ASSETS } from '../assets/images';
 import { SEEDED_METRICS, WEEKLY_BAR_SERIES } from '../data/demoData';
 import type { ActivityEntry, PartnerStudio } from '../types/demo';
@@ -20,6 +19,7 @@ interface AdminOverviewProps {
   activities: ActivityEntry[];
   onApprovePartner: (partnerId: string) => void;
   onExplorePartners: () => void;
+  onViewActivity: () => void;
 }
 
 export function AdminOverview({
@@ -29,11 +29,11 @@ export function AdminOverview({
   activities,
   onApprovePartner,
   onExplorePartners,
+  onViewActivity,
 }: AdminOverviewProps) {
-  const [showAllActivities, setShowAllActivities] = useState(false);
 
   const pendingPartners = partners.filter((p) => p.status === 'awaiting_review');
-  const visibleActivities = showAllActivities ? activities : activities.slice(0, 4);
+  const visibleActivities = activities.slice(0, 4);
 
   return (
     <div className="ma-stack ma-admin-overview">
@@ -41,11 +41,9 @@ export function AdminOverview({
       <section className="ma-page-header" aria-label="The partner perspective">
         <div className="ma-eyebrow">THE PARTNER PERSPECTIVE</div>
         <div className="ma-title-row">
-          <h2 className="ma-display-title">
-            A little
-            <br />
-            perspective.
-          </h2>
+          <h1 className="ma-display-title">
+            A little perspective.
+          </h1>
           <span className="ma-status-pill">
             <span className="ma-dot-sage" aria-hidden="true" />
             Admin demo
@@ -88,7 +86,7 @@ export function AdminOverview({
             <ShoppingBag className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
           </div>
           <div className="ma-kpi-value">{demoOrders}</div>
-          <div className="ma-kpi-caption">Shared demo state · all perspectives</div>
+          <div className="ma-kpi-caption">Shared demo state · all sources</div>
         </article>
 
         <article className="ma-kpi-card">
@@ -101,7 +99,7 @@ export function AdminOverview({
             <CheckCircle2 className="ma-kpi-icon" size={18} strokeWidth={1.7} aria-hidden="true" />
           </div>
           <div className="ma-kpi-value">{demoSessionsCompleted}</div>
-          <div className="ma-kpi-caption">Shared demo state · all perspectives</div>
+          <div className="ma-kpi-caption">Shared demo state · all sources</div>
         </article>
       </section>
 
@@ -204,9 +202,9 @@ export function AdminOverview({
         <button
           type="button"
           className="ma-text-link"
-          onClick={() => setShowAllActivities((prev) => !prev)}
+          onClick={onViewActivity}
         >
-          <span>{showAllActivities && activities.length > 4 ? 'Show recent' : 'View all'}</span>
+          <span>View all</span>
           <ArrowUpRight size={15} strokeWidth={1.8} />
         </button>
 

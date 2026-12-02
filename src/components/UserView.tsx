@@ -1,204 +1,97 @@
-import { CheckCircle2, MapPin, Play, ShoppingBag } from 'lucide-react';
-import { DEMO_PRODUCTS } from '../data/demoData';
-import type { MovementClass, PartnerStudio, UserTab } from '../types/demo';
-
-interface UserViewProps {
-  activeTab: UserTab;
-  partners: PartnerStudio[];
-  classes: MovementClass[];
-  demoOrders: number;
-  demoSessionsCompleted: number;
-  onCompleteSession: (classTitle: string) => void;
-  onPlaceDemoOrder: (productName: string) => void;
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { ArrowUpRight, Bookmark, Check, CheckCircle2, ChevronRight, Circle, Clock3, Dumbbell, Heart, MapPin, Minus, Pause, Play, Plus, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ASSETS } from '../assets/images';
+import { DEMO_PRODUCTS, money } from '../data/demoData';
+import type { DemoOrder, DemoProduct, MemberPreferences, MovementClass, PartnerStudio, SharedDemoState, UserTab } from '../types/demo';
+import { Modal } from './Modal';
+interface UserViewProps { activeTab: UserTab; onSelectTab: (tab: UserTab) => void; state: SharedDemoState; onChange: Dispatch<SetStateAction<SharedDemoState>>; onCompleteSession: (id: string) => void; onCheckout: (referral: string) => DemoOrder; notify: (message: string) => void; }
+type Panel = { kind: 'session' | 'product' | 'studio' | 'order'; id: string; source?: string } | { kind: 'preferences' | 'plus' | 'bag' | 'checkout' | 'instructor'; name?: string } | null;
+const NAV = [{ id: 'discover', name: 'Discover', icon: Circle }, { id: 'move', name: 'Move', icon: Dumbbell }, { id: 'studios', name: 'Studios', icon: MapPin }, { id: 'shop', name: 'Shop', icon: ShoppingBag }, { id: 'you', name: 'You', icon: UserRound }] as const;
+const distance = (p: PartnerStudio) => p.location === 'Prahran' ? '1.2' : p.location === 'South Yarra' ? '2.4' : '3.6';
+function UserHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) { return <header className="consumer-heading"><span className="ma-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></header>; }
+function SearchField({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) { return <label className="consumer-search"><Search size={20} /><input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} /></label>; }
+function Chips({ values, value, onChange }: { values: string[]; value: string; onChange: (value: string) => void }) { return <div className="consumer-chips">{values.map(item => <button key={item} className={value === item ? 'selected' : ''} aria-pressed={value === item} onClick={() => onChange(item)}>{item}</button>)}</div>; }
+function SessionCard({ item, saved, onSave, onOpen }: { item: MovementClass; saved: boolean; onSave: () => void; onOpen: () => void }) {
+  return <article className="session-card"><div className="session-card-photo"><button className="photo-button" onClick={onOpen} aria-label={item.title}><img src={item.image} alt={item.title} loading="lazy" /><span className="session-play"><Play size={19} fill="currentColor" /></span></button><span className={`session-access ${item.premium ? 'is-plus' : ''}`}>{item.premium ? 'PLUS' : 'FREE TO MOVE'}</span><button className={`save-button ${saved ? 'saved' : ''}`} onClick={onSave} aria-label={`Save ${item.title}`} aria-pressed={saved}><Heart size={19} fill={saved ? 'currentColor' : 'none'} /></button><span className="session-time"><Clock3 size={13} />{item.durationMin} min</span></div><button className="session-card-copy" onClick={onOpen}><small>{item.modality} · {item.level}</small><h3>{item.title}</h3><p>With {item.studioName}</p></button></article>;
 }
+function StudioCard({ partner, onOpen }: { partner: PartnerStudio; onOpen: () => void }) { return <button className="consumer-studio-card" onClick={onOpen}><div><img src={partner.image} alt={partner.name} loading="lazy" />{partner.featured && <span className="session-access">FEATURED PARTNER</span>}<span className="studio-card-arrow"><ArrowUpRight size={21} /></span></div><h3>{partner.name} <ShieldCheck size={16} /></h3><p><MapPin size={13} />{partner.location} · {distance(partner)} km <span>{partner.specialty.includes('Reformer') ? 'Reformer' : 'Mat Pilates'}</span></p></button>; }
+function ProductCard({ product, saved, onSave, onOpen }: { product: DemoProduct; saved: boolean; onSave: () => void; onOpen: () => void }) { return <article className="product-card"><div className="product-card-photo"><button onClick={onOpen} className="photo-button" aria-label={`${product.name} ${product.subtitle}`}><img src={product.image} alt={`${product.name} ${product.subtitle}`} loading="lazy" /></button><button className={`save-button ${saved ? 'saved' : ''}`} aria-label={`Save ${product.subtitle}`} aria-pressed={saved} onClick={onSave}><Heart size={18} fill={saved ? 'currentColor' : 'none'} /></button></div><button className="product-card-copy" onClick={onOpen}><small>{product.category}</small><h3>{product.name}</h3><p>{product.subtitle}<strong>{product.priceLabel}</strong></p></button></article>; }
+export function UserView({ activeTab, onSelectTab, state, onChange, onCompleteSession, onCheckout, notify }: UserViewProps) {
+  const [panel, setPanel] = useState<Panel>(null);
+  const [showMap, setShowMap] = useState(false);
+  const [search, setSearch] = useState<Partial<Record<UserTab, { query: string; filter: string; savedOnly: boolean }>>>({});
+  const { query = '', filter = 'All', savedOnly = false } = search[activeTab] ?? {};
+  const setQuery = (value: string) => setSearch(prev => ({ ...prev, [activeTab]: { query: value, filter, savedOnly } }));
+  const setFilter = (value: string) => setSearch(prev => ({ ...prev, [activeTab]: { query, filter: value, savedOnly } }));
+  const setSavedOnly = (value: boolean | ((current: boolean) => boolean)) => setSearch(prev => ({ ...prev, [activeTab]: { query, filter, savedOnly: typeof value === 'function' ? value(savedOnly) : value } }));
+  const [size, setSize] = useState('');
+  const [referral, setReferral] = useState('');
+  const [appliedReferral, setAppliedReferral] = useState('');
+  const [referralError, setReferralError] = useState('');
+  const [confirmation, setConfirmation] = useState<DemoOrder | null>(null);
+  const [draft, setDraft] = useState<MemberPreferences>(state.member);
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [fitOpen, setFitOpen] = useState(false);
+  useEffect(() => { setPanel(null); }, [activeTab]);
+  useEffect(() => { setPlaying(false); setElapsed(0); }, [panel?.kind, panel && 'id' in panel ? panel.id : null]);
+  useEffect(() => { if (!playing) return; const timer = window.setInterval(() => setElapsed(t => t + 1), 1000); return () => clearInterval(timer); }, [playing]);
+  const navigate = (tab: UserTab) => { setPanel(null); onSelectTab(tab); };
+  const open = (next: Panel) => {
+    setSize(''); setFitOpen(false); setPanel(next);
+    if (!next || !('id' in next) || next.kind === 'order') return;
+    const item = next.kind === 'studio' ? state.partners.find(p => p.id === next.id) : next.kind === 'session' ? state.classes.find(c => c.id === next.id) : DEMO_PRODUCTS.find(p => p.id === next.id);
+    if (!item) return;
+    const title = 'title' in item ? item.title : item.name;
+    const source = next.source || ('studioName' in item ? item.studioName : next.kind === 'studio' ? title : 'Direct');
+    onChange(prev => ({ ...prev, activities: [{ id: crypto.randomUUID(), title: `Viewed ${title}`, detail: source, source, perspective: 'user', timestampLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...prev.activities] }));
+  };
+  const save = (id: string) => onChange(prev => ({ ...prev, savedIds: prev.savedIds.includes(id) ? prev.savedIds.filter(v => v !== id) : [...prev.savedIds, id] }));
+  const published = state.classes.filter(c => c.published);
+  const approved = state.partners.filter(p => p.status === 'approved').sort((a, b) => Number(b.featured) - Number(a.featured));
+  const matches = (text: string) => text.toLowerCase().includes(query.toLowerCase());
+  const sessions = published.filter(c => matches(`${c.title} ${c.studioName}`) && (filter === 'All' || (filter === 'Free' ? !c.premium : c.modality === filter)) && (!savedOnly || state.savedIds.includes(c.id)));
+  const studios = approved.filter(p => matches(`${p.name} ${p.location}`) && (filter === 'All' || p.specialty.includes(filter)));
+  const products = DEMO_PRODUCTS.filter(p => matches(`${p.name} ${p.subtitle}`) && (filter === 'All' || p.category === filter) && (!savedOnly || state.savedIds.includes(p.id)));
+  const bagQuantity = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  const bagTotal = state.cart.reduce((sum, item) => sum + (DEMO_PRODUCTS.find(p => p.id === item.productId)?.price ?? 0) * item.quantity, 0);
+  const session = panel?.kind === 'session' ? state.classes.find(c => c.id === panel.id) : undefined;
+  const product = panel?.kind === 'product' ? DEMO_PRODUCTS.find(p => p.id === panel.id) : undefined;
+  const studio = panel?.kind === 'studio' ? state.partners.find(p => p.id === panel.id) : undefined;
+  const selectedOrder = panel?.kind === 'order' ? state.orders.find(o => o.id === panel.id) ?? confirmation : null;
+  const openPreferences = () => { setDraft(state.member); open({ kind: 'preferences' }); };
+  const sessionCards = (items: MovementClass[]) => items.map(item => <SessionCard key={item.id} item={item} saved={state.savedIds.includes(item.id)} onSave={() => save(item.id)} onOpen={() => open({ kind: 'session', id: item.id })} />);
+  const studioCards = (items: PartnerStudio[]) => items.map(partner => <StudioCard key={partner.id} partner={partner} onOpen={() => open({ kind: 'studio', id: partner.id })} />);
+  const productCards = (items: DemoProduct[]) => items.map(p => <ProductCard key={p.id} product={p} saved={state.savedIds.includes(p.id)} onSave={() => save(p.id)} onOpen={() => open({ kind: 'product', id: p.id, source: 'Direct' })} />);
+  const empty = (label: string) => <div className="consumer-empty"><Search size={25} /><h3>No {label} found</h3><p>Try a different search or filter.</p><button className="ma-btn-soft" onClick={() => setSearch(prev => ({ ...prev, [activeTab]: { query: '', filter: 'All', savedOnly: false } }))}>Clear filters</button></div>;
+  return <div className="consumer-app">
+    <header className="consumer-header"><div><button className="wordmark-button" aria-label="MoveActive home" onClick={() => navigate('discover')}><img className="brand-logo" src={ASSETS.logo} alt="MoveActive" /></button><nav className="consumer-desktop-nav" aria-label="User navigation">{NAV.map(n => <button key={n.id} aria-current={activeTab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}>{n.name}</button>)}</nav><div className="consumer-header-actions"><button className="icon-btn bag-icon" aria-label={`Shopping bag, ${bagQuantity} items`} onClick={() => open({ kind: 'bag' })}><ShoppingBag size={22} />{bagQuantity > 0 && <span>{bagQuantity}</span>}</button><button className="member-avatar" aria-label="Your account" onClick={() => navigate('you')}>{state.member.name.charAt(0).toUpperCase()}</button></div></div></header>
+    <main className="consumer-main" id="consumer-main">
+      {activeTab === 'discover' && <>
+        <div className="consumer-location"><span className="ma-eyebrow">YOUR PILATES WORLD</span><span><MapPin size={13} />{state.member.area}, Melbourne <button onClick={openPreferences}>Change</button></span></div>
+        <section className="discover-hero"><div className="discover-hero-copy"><span className="ma-eyebrow">A LITTLE MOVEMENT. A LOT OF YOU.</span><h1>Find your <br />feel-good move.</h1><p>Good movement. Great people. Your favourite essentials.<br className="desktop-break" /> A Pilates world that feels like you.</p><button className="consumer-primary" onClick={() => navigate('move')}>Find my next session <ArrowUpRight size={19} /></button></div><div className="discover-hero-photo"><img src={ASSETS.studioReformer} alt="Pilates movement on a reformer in a light-filled studio" /><span className="hero-photo-label">YOUR TIME. YOUR PACE.</span>{published[0] && <button className="hero-session-link" onClick={() => open({ kind: 'session', id: published[0].id })}><span><Play fill="currentColor" size={17} /></span><span><strong>{published[0].title}</strong><small>{published[0].durationMin} min · {published[0].modality} with {published[0].studioName}</small></span><ArrowUpRight size={20} /></button>}</div></section>
+        <section className="discover-shortcuts">{[{ icon: MapPin, title: 'Find your space', text: 'Studios near you', tab: 'studios' }, { icon: Dumbbell, title: 'Move on your terms', text: 'At home or in the studio', tab: 'move' }, { icon: ShoppingBag, title: 'Meet your essentials', text: 'The MoveActive edit', tab: 'shop' }].map(({ icon: Icon, title, text, tab }) => <button key={title} onClick={() => navigate(tab as UserTab)}><Icon size={26} /><span><strong>{title}</strong><small>{text}</small></span><ArrowUpRight size={18} /></button>)}</section>
+        <section className="personalise-banner"><span><Sparkles size={21} />A little more you.</span><button onClick={openPreferences}>Make it mine <ArrowUpRight size={17} /></button></section>
+        <section className="consumer-section"><div className="consumer-section-heading"><div><span className="ma-eyebrow">MAKE TIME FOR YOU</span><h2>Your next feel-good session.</h2></div><button className="ma-text-link" onClick={() => navigate('move')}>Explore movement <ArrowUpRight size={17} /></button></div><div className="session-grid discover-session-grid">{sessionCards(published.slice(0, 3))}</div></section>
+        <section className="consumer-section"><div className="consumer-section-heading"><div><span className="ma-eyebrow">LOCAL SPACES. GOOD PEOPLE.</span><h2>Find your kind of studio.</h2></div><button className="ma-text-link" onClick={() => navigate('studios')}>Explore studios <ArrowUpRight size={17} /></button></div><div className="consumer-studio-grid">{studioCards(approved.slice(0, 2))}</div></section>
+        <section className="essentials-feature"><img src={ASSETS.campaign} alt="MoveActive grip socks studio essentials" /><div><span className="ma-eyebrow">FROM YOUR FIRST CLASS TO YOUR FAVOURITE</span><h2>The little things <br />that move with you.</h2><p>Meet the studio essentials that make every practice feel a little better.</p><button className="consumer-primary" onClick={() => navigate('shop')}>Shop the studio edit <ArrowUpRight size={18} /></button></div></section>
+      </>}
+      {activeTab === 'move' && <><UserHeading eyebrow="MOVE, YOUR WAY" title="A little time. All for you." description="Curated Pilates sessions from people who know movement. Find the one that meets you where you are." /><SearchField value={query} onChange={setQuery} placeholder="Search sessions or instructors" /><Chips values={['All', 'Reformer', 'Mat Pilates', 'Free']} value={filter} onChange={setFilter} /><div className="results-bar"><span>{sessions.length} sessions for your practice</span><button className={savedOnly ? 'active' : ''} onClick={() => setSavedOnly(v => !v)} aria-pressed={savedOnly}><Bookmark size={16} />{savedOnly ? 'Showing saved' : 'Saved sessions'}</button></div><div className="session-grid">{sessionCards(sessions)}</div>{!sessions.length && empty('sessions')}<section className="plus-banner"><Sparkles size={27} /><div><span className="ma-eyebrow">MOVEACTIVE PLUS</span><h3>More ways to feel good.</h3><p>Explore the premium membership experience. No payment or subscription is created.</p></div><button className="consumer-primary" onClick={() => open({ kind: 'plus' })}>Explore Plus <ArrowUpRight size={17} /></button></section></>}
+      {activeTab === 'studios' && <><UserHeading eyebrow="YOUR NEXT HAPPY PLACE" title="Good movement starts here." description="Find a welcoming studio, meet its instructors and explore the movement they love." /><SearchField value={query} onChange={setQuery} placeholder="Search studio or suburb" /><Chips values={['All', 'Reformer', 'Mat Pilates']} value={filter} onChange={setFilter} /><div className="results-bar"><span>Example distances from {state.member.area}</span><button onClick={() => setShowMap(v => !v)} aria-pressed={showMap}><MapPin size={16} />{showMap ? 'Show list' : 'Explore map'}</button></div>{showMap && <section className="studio-map-section"><span className="ma-eyebrow">ILLUSTRATIVE AREA MAP · NOT LIVE LOCATION</span><div className="illustrative-map">{studios.map((p, i) => <button key={p.id} style={{ left: `${18 + i * 24}%`, top: `${30 + (i % 2) * 30}%` }} onClick={() => open({ kind: 'studio', id: p.id })} aria-label={p.name}><MapPin size={22} /><span>{p.name}</span></button>)}<span className="map-area">Prahran · South Yarra · Richmond</span></div></section>}<div className="consumer-studio-grid">{studioCards(studios)}</div>{!studios.length && empty('studios')}</>}
+      {activeTab === 'shop' && <><section className="shop-hero"><div><UserHeading eyebrow="THE MOVEACTIVE EDIT" title="Made for every move." description="Studio favourites. Everyday essentials. A little personality for your practice." /><span className="shop-caption">Official product imagery · Demo prices in AUD</span></div><img src={ASSETS.campaign} alt="MoveActive studio essentials collection" /></section><SearchField value={query} onChange={setQuery} placeholder="Search your studio essentials" /><Chips values={['All', 'Grip socks', 'Mats & towels', 'Equipment']} value={filter} onChange={setFilter} /><div className="results-bar"><span>{products.length} studio essentials</span><button onClick={() => setSavedOnly(v => !v)} aria-pressed={savedOnly}><Heart size={16} />My saved edit</button></div><div className="product-grid">{productCards(products)}</div>{!products.length && empty('essentials')}</>}
+      {activeTab === 'you' && <><section className="account-heading"><div className="member-avatar large">{state.member.name.charAt(0).toUpperCase()}</div><UserHeading eyebrow="YOUR MOVEACTIVE" title={`Good to see you, ${state.member.name}.`} description="Your practice, your favourites, your little wins." /><button className="ma-btn-soft" onClick={openPreferences}><SlidersHorizontal size={17} />Edit preferences</button></section><div className="account-grid"><aside className="account-sidebar"><section className="account-plus"><Sparkles size={27} /><h3>A little more movement.</h3><p>Discover the premium side of your practice.</p><button className="ma-text-link" onClick={() => open({ kind: 'plus' })}>Explore MoveActive Plus <ArrowUpRight size={17} /></button></section><section className="account-preferences"><h3>On your terms.</h3><label><span>Movement reminders<small>Demo preference only. No push messages sent.</small></span><input type="checkbox" checked={state.member.reminders} onChange={e => onChange(prev => ({ ...prev, member: { ...prev.member, reminders: e.target.checked } }))} /></label><p><MapPin size={14} />{state.member.area} · {state.member.style}</p></section></aside><div className="account-content"><section><h2>Your little wins.</h2><div className="account-wins"><div><strong>{state.demoSessionsCompleted}</strong><span>sessions completed<small>in this demo</small></span></div><div><strong>{state.savedIds.length}</strong><span>favourites saved<small>for later</small></span></div></div></section><section><h2>Your saved edit.</h2>{!state.savedIds.length && <p>Tap a heart on a session or product to keep it here.</p>}<div className="session-grid">{sessionCards(published.filter(c => state.savedIds.includes(c.id)))}</div><div className="product-grid">{productCards(DEMO_PRODUCTS.filter(p => state.savedIds.includes(p.id)))}</div></section><section><h2>Your orders.</h2>{!state.orders.length ? <p>Your simulated orders will appear here. No real purchases are made.</p> : state.orders.map(o => <button className="account-order" key={o.id} onClick={() => open({ kind: 'order', id: o.id })}><span><strong>{o.id}</strong><small>{o.status} · Demo only</small></span><span>{money(o.total)}<ChevronRight size={18} /></span></button>)}</section></div></div></>}
+    </main>
+    <footer className="consumer-footer"><img src={ASSETS.logo} alt="MoveActive" /><p>Good movement. Great company.</p><small>Interactive demonstration · Illustrative people, studios and prices · No live transactions</small></footer>
+    <nav className="consumer-mobile-nav" aria-label="Mobile user navigation">{NAV.map(({ id, name, icon: Icon }) => <button key={id} aria-current={activeTab === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={23} strokeWidth={1.6} /><span>{name}</span></button>)}</nav>
+    {session && <Modal title={session.title} onClose={() => setPanel(null)} className="session-dialog"><div className="session-player"><img src={session.image} alt={session.title} /><span className="playback-note">SIMULATED PLAYBACK · NO VIDEO STREAM</span><button className="player-play" aria-label={playing ? 'Pause simulated session' : 'Play simulated session'} onClick={() => session.premium && !state.premiumAccess ? open({ kind: 'plus' }) : setPlaying(p => !p)}>{playing ? <Pause size={28} /> : <Play size={28} fill="currentColor" />}</button><span className="player-caption">A little time to reconnect.</span><span className="player-time">{Math.floor(Math.min(elapsed, session.durationMin * 60) / 60)}:{String(Math.min(elapsed, session.durationMin * 60) % 60).padStart(2, '0')} / {session.durationMin}:00</span></div><div className="dialog-copy"><span className="ma-eyebrow">{session.modality} · {session.level} · {session.durationMin} MIN</span><h2>{session.title}</h2><p>A considered full-body sequence to reset, reconnect and find your strength. An illustrative session for exploring the product experience.</p><button className="instructor-link" onClick={() => open({ kind: 'instructor', name: session.studioName })}><img src={ASSETS.instructor} alt="" /><span><strong>{session.studioName}</strong><small>{state.partners.find(p => p.id === session.partnerId)?.name} · Affiliated instructor</small></span><ChevronRight size={17} /></button>{session.premium && !state.premiumAccess ? <button className="consumer-primary full-width" onClick={() => open({ kind: 'plus' })}><Sparkles size={18} />Explore Plus to move with us</button> : <button className="consumer-primary full-width" onClick={() => { onCompleteSession(session.id); setPlaying(false); }} disabled={state.completedSessionIds.includes(session.id)}><CheckCircle2 size={18} />{state.completedSessionIds.includes(session.id) ? 'Demo session completed' : 'Complete demo session'}</button>}<h3>Shop the session.</h3><p>The essentials behind your instructor’s practice.</p><div className="session-product-list">{session.essentials?.map(e => { const p = DEMO_PRODUCTS.find(p => p.subtitle === e.variant); return p && <button key={p.id} onClick={() => open({ kind: 'product', id: p.id, source: `${session.studioName} · ${session.title}` })}><img src={p.image} alt="" /><span><strong>{p.name}</strong><small>{p.subtitle}</small></span><strong>{p.priceLabel}</strong></button>; })}</div></div></Modal>}
+    {product && <Modal title={product.name} onClose={() => setPanel(null)} className="product-dialog"><img className="product-detail-photo" src={product.image} alt={`${product.name} ${product.subtitle}`} /><div className="dialog-copy"><span className="ma-eyebrow">THE MOVEACTIVE EDIT · {product.category}</span><h2>{product.name}</h2><p>{product.subtitle}</p><strong className="product-price">{product.priceLabel} AUD</strong><p>{product.description}</p><span className="variant-label">{product.subtitle}</span><div className="size-label"><span>Select your size</span><small>Demo availability</small></div><Chips values={product.category === 'Grip socks' ? ['XS', 'S', 'M', 'L'] : ['One size']} value={size} onChange={setSize} /><button className="consumer-primary full-width" disabled={!size} onClick={() => { const source = panel && 'source' in panel ? panel.source || 'Direct' : 'Direct'; onChange(prev => { const match = prev.cart.find(i => i.productId === product.id && i.size === size); return { ...prev, cart: match ? prev.cart.map(i => i === match ? { ...i, quantity: i.quantity + 1 } : i) : [...prev.cart, { productId: product.id, quantity: 1, size, source }] }; }); notify('Added to your demo bag'); open({ kind: 'bag' }); }}>{size ? 'Add to demo bag' : 'Choose a size to add'} <ShoppingBag size={18} /></button><button className="ma-btn-soft full-width" onClick={() => save(product.id)}><Heart size={17} fill={state.savedIds.includes(product.id) ? 'currentColor' : 'none'} />{state.savedIds.includes(product.id) ? 'Saved for later' : 'Save for later'}</button><button className="fit-toggle" aria-expanded={fitOpen} onClick={() => setFitOpen(v => !v)}>Fit &amp; care <Plus size={17} /></button>{fitOpen && <p>Made for mindful movement. Wash gently in cold water, air dry and follow the care label. Grip socks: XS (EU 35–37), S (EU 38–40), M (EU 41–43), L (EU 44–46).</p>}<small>Official product image. Illustrative price and stock. No live Shopify connection.</small></div></Modal>}
+    {studio && <Modal title={studio.name} onClose={() => setPanel(null)} className="studio-dialog"><img className="studio-detail-photo" src={studio.image} alt={studio.name} /><div className="dialog-copy"><span className="ma-eyebrow">MOVEACTIVE PARTNER · {studio.location}</span><h2>{studio.name}</h2><p>{studio.description}</p><div className="consumer-chips"><span>Reformer</span><span>Mat Pilates</span></div><p className="inline-icon"><MapPin size={17} />High Street, {studio.location} VIC · Example location</p><button className="consumer-primary" onClick={() => { setSearch(prev => ({ ...prev, move: { query: '', filter: studio.specialty.includes('Reformer') ? 'Reformer' : 'Mat Pilates', savedOnly: false } })); navigate('move'); }}>Explore classes <ArrowUpRight size={17} /></button><button className="instructor-link" onClick={() => open({ kind: 'instructor', name: studio.id === 'partner-stillness' ? 'Mia Chen' : 'Sophie James' })}><img src={ASSETS.instructor} alt="Illustrative instructor portrait" /><span><strong>Meet {studio.id === 'partner-stillness' ? 'Mia Chen' : 'Sophie James'}</strong><small>Your studio-affiliated instructor</small></span><ChevronRight size={18} /></button><h3>Move with this studio.</h3>{published.filter(c => c.partnerId === studio.id).map(c => <button className="session-list-link" key={c.id} onClick={() => open({ kind: 'session', id: c.id })}><img src={c.image} alt="" /><span><strong>{c.title}</strong><small>{c.durationMin} min · {c.modality}</small></span><Play size={18} /></button>)}</div></Modal>}
+    {panel?.kind === 'instructor' && <Modal title={panel.name || 'Mia Chen'} onClose={() => setPanel(null)}><img className="studio-detail-photo" src={ASSETS.instructor} alt="Illustrative instructor portrait" /><div className="dialog-copy"><span className="ma-eyebrow">YOUR MOVEMENT PEOPLE</span><h2>{panel.name || 'Mia Chen'}</h2><p>Reformer &amp; mat Pilates instructor</p><p>Thoughtful movement, a little challenge and plenty of encouragement. Classes that make space for every body and every starting point.</p><h3>Move together.</h3>{published.filter(c => c.studioName === (panel.name || 'Mia Chen')).map(c => <button className="session-list-link" key={c.id} onClick={() => open({ kind: 'session', id: c.id })}><img src={c.image} alt="" /><span><strong>{c.title}</strong><small>{c.durationMin} min · {c.modality}</small></span><ArrowUpRight size={18} /></button>)}</div></Modal>}
+    {panel?.kind === 'preferences' && <Modal title="A little more you." onClose={() => setPanel(null)}><form className="dialog-copy" onSubmit={e => { e.preventDefault(); if (!draft.name.trim()) return; onChange(prev => ({ ...prev, member: { ...draft, name: draft.name.trim() } })); setPanel(null); notify('Your Pilates world, a little more you.'); }}><span className="ma-eyebrow">MAKE IT YOUR MOVEMENT</span><h2>A little more you.</h2><p>These preferences stay in this browser’s demo only. No account is created.</p><label className="dialog-field">What should we call you?<input required maxLength={40} value={draft.name} onChange={e => setDraft(p => ({ ...p, name: e.target.value }))} /></label><label className="dialog-field">Your area<select value={draft.area} onChange={e => setDraft(p => ({ ...p, area: e.target.value }))}>{['Prahran', 'South Yarra', 'Richmond', 'Melbourne'].map(area => <option key={area}>{area}</option>)}</select></label><label className="dialog-field">Your movement style<select value={draft.style} onChange={e => setDraft(p => ({ ...p, style: e.target.value }))}>{['Reformer', 'Mat Pilates', 'A little of everything'].map(v => <option key={v}>{v}</option>)}</select></label><button type="submit" className="consumer-primary full-width">Find my Pilates world <ArrowUpRight size={18} /></button></form></Modal>}
+    {panel?.kind === 'plus' && <Modal title="A little more for your practice." onClose={() => setPanel(null)} className="plus-dialog"><div className="dialog-copy"><Sparkles size={35} /><span className="ma-eyebrow">MOVEACTIVE PLUS</span><h2>A little more for your practice.</h2><p>More considered movement, more ways to find your flow. Explore how the membership could feel.</p><div className="plus-benefits">{['Unlock every premium session', 'Move with studio-affiliated instructors', 'Save your favourite sessions', 'Continue your practice on your terms'].map(text => <p key={text}><Check size={19} />{text}</p>)}</div><strong>Pricing to be confirmed</strong><small>This is a membership simulation, not a subscription offer.</small><button className="consumer-primary full-width" onClick={() => { onChange(prev => ({ ...prev, premiumAccess: true })); navigate('move'); notify('Premium demo unlocked. Find your flow.'); }}>{state.premiumAccess ? 'Continue the premium demo' : 'Try the premium demo'} <ArrowUpRight size={18} /></button></div></Modal>}
+    {panel?.kind === 'bag' && <Modal title="Your studio essentials." onClose={() => setPanel(null)} className="bag-dialog"><div className="dialog-copy"><h2>Your studio essentials.</h2><p>Your demo bag · No live stock or checkout connection.</p>{!state.cart.length ? <div className="consumer-empty"><ShoppingBag size={34} /><h3>Room for a little essential.</h3><p>Your bag is empty. Explore the studio edit and add a favourite.</p><button className="consumer-primary" onClick={() => navigate('shop')}>Discover the edit <ArrowUpRight size={18} /></button></div> : <><div className="bag-items">{state.cart.map((item, index) => { const p = DEMO_PRODUCTS.find(p => p.id === item.productId)!; return <div className="bag-item" key={p.id + item.size}><img src={p.image} alt={p.name} /><div><strong>{p.name}</strong><small>{p.subtitle} · {item.size}</small><div className="quantity-control"><button aria-label={`Reduce ${p.name} quantity`} disabled={item.quantity <= 1} onClick={() => onChange(prev => ({ ...prev, cart: prev.cart.map((i, at) => at === index ? { ...i, quantity: i.quantity - 1 } : i) }))}><Minus size={14} /></button><span>{item.quantity}</span><button aria-label={`Increase ${p.name} quantity`} onClick={() => onChange(prev => ({ ...prev, cart: prev.cart.map((i, at) => at === index ? { ...i, quantity: i.quantity + 1 } : i) }))}><Plus size={14} /></button><button aria-label={`Remove ${p.name}`} onClick={() => onChange(prev => ({ ...prev, cart: prev.cart.filter((_, at) => at !== index) }))}><Trash2 size={15} /></button></div></div><strong>{money(p.price * item.quantity)}</strong></div>; })}</div><label className="dialog-field">Instructor or studio referral code<div className="referral-input"><input aria-label="Referral code" placeholder="Try MIA10 or CORE10" value={referral} onChange={e => { setReferral(e.target.value.toUpperCase()); setAppliedReferral(''); setReferralError(''); }} /><button className="ma-btn-soft" onClick={() => { if (['MIA10', 'CORE10'].includes(referral.trim())) { setAppliedReferral(referral.trim()); setReferralError(''); } else setReferralError('Try MIA10 or CORE10. This demo code was not recognised.'); }}>Apply</button></div></label>{appliedReferral && <p className="referral-success"><CheckCircle2 size={16} />{appliedReferral} applied · Source recorded</p>}{referralError && <p role="alert" className="field-error">{referralError}</p>}<small>Example codes record the referral source, not a discount.</small><div className="checkout-total"><span>Items subtotal</span><strong>{money(bagTotal)} AUD</strong></div><small>Shipping and taxes would be confirmed at Shopify checkout. Prices shown are illustrative snapshots.</small><button className="consumer-primary full-width" onClick={() => open({ kind: 'checkout' })}>Continue to demo checkout <ArrowUpRight size={18} /></button><button className="ma-text-link" onClick={() => navigate('shop')}>Keep exploring the edit</button></>}</div></Modal>}
+    {panel?.kind === 'checkout' && <Modal title="One step closer." onClose={() => setPanel(null)}><div className="dialog-copy"><span className="ma-eyebrow">SIMULATED SHOPIFY HANDOFF</span><h2>One step closer.</h2><p>Example details only. Do not enter personal or payment information. No information is submitted to Shopify.</p><div className="demo-address"><strong>Delivering to our demo customer</strong><p>Amelia Example<br />123 Example Street<br />Prahran VIC 3181</p><small>Illustrative address · Not collected or sent</small></div>{appliedReferral && <p className="referral-success"><CheckCircle2 size={16} />{appliedReferral} applied · Source recorded</p>}<div className="demo-address"><span className="ma-eyebrow">PAYMENT SIMULATION</span><p>No card details required. No charge will be made.</p></div><div className="checkout-total"><span>Illustrative items total</span><strong>{money(bagTotal)} AUD</strong></div><small>Delivery and taxes are not calculated. This is not a final payable total.</small><button disabled={!state.cart.length} className="consumer-primary full-width" onClick={() => { const order = onCheckout(appliedReferral); setConfirmation(order); setReferral(''); setAppliedReferral(''); open({ kind: 'order', id: order.id }); }}>Place demo order · No payment <ArrowUpRight size={18} /></button></div></Modal>}
+    {selectedOrder && <Modal title="A little joy, on its way." onClose={() => setPanel(null)}><div className="dialog-copy order-confirmation"><CheckCircle2 size={43} /><h2>A little joy, on its way.</h2><p>Demo order confirmed. No purchase was placed, no payment taken and no delivery arranged.</p><h3>{selectedOrder.id}</h3><span className="ma-pill-status approved">{selectedOrder.status} · Demo only</span><div className="order-progress">{['Confirmed', 'Preparing', 'Dispatched'].map((v, i) => <span className={i <= ['Confirmed', 'Preparing', 'Dispatched'].indexOf(selectedOrder.status) ? 'complete' : ''} key={v}><Check size={17} />{v}</span>)}</div><div className="checkout-total"><span>Illustrative items total</span><strong>{money(selectedOrder.total)} AUD</strong></div><p>Attributed to {selectedOrder.source}</p><small>Switch to Admin → Orders to see this same order and simulate its fulfilment.</small><button className="consumer-primary full-width" onClick={() => navigate('you')}>Back to my MoveActive <ArrowUpRight size={18} /></button></div></Modal>}
 
-export function UserView({
-  activeTab,
-  partners,
-  classes,
-  demoOrders,
-  demoSessionsCompleted,
-  onCompleteSession,
-  onPlaceDemoOrder,
-}: UserViewProps) {
-  if (activeTab === 'sessions') {
-    return (
-      <div className="ma-stack" style={{ gap: 20 }}>
-        <section className="ma-page-header">
-          <div className="ma-eyebrow">ON-DEMAND SESSIONS</div>
-          <div className="ma-title-row">
-            <h2 className="ma-display-title">
-              Move at
-              <br />
-              your pace.
-            </h2>
-            <span className="ma-status-pill">
-              <span className="ma-dot-sage" aria-hidden="true" />
-              {demoSessionsCompleted} completed
-            </span>
-          </div>
-          <p className="ma-page-subtitle">
-            Complete a guided demo session to record shared activity across perspectives.
-          </p>
-        </section>
-
-        <section className="ma-stack">
-          {classes.map((item) => (
-            <article key={item.id} className="ma-partner-card">
-              <div className="ma-queue-left">
-                <div className="ma-queue-thumb">
-                  <img src={item.image} alt={item.title} />
-                </div>
-                <div className="ma-queue-info">
-                  <h3 className="ma-queue-name">{item.title}</h3>
-                  <p className="ma-queue-meta">
-                    {item.studioName} · {item.durationMin} min · {item.modality}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="ma-btn-plum"
-                onClick={() => onCompleteSession(item.title)}
-              >
-                <Play size={14} />
-                <span>Complete</span>
-              </button>
-            </article>
-          ))}
-        </section>
-      </div>
-    );
-  }
-
-  if (activeTab === 'orders') {
-    return (
-      <div className="ma-stack" style={{ gap: 20 }}>
-        <section className="ma-page-header">
-          <div className="ma-eyebrow">CURATED ESSENTIALS</div>
-          <div className="ma-title-row">
-            <h2 className="ma-display-title">
-              Made for
-              <br />
-              practice.
-            </h2>
-            <span className="ma-status-pill">
-              <span className="ma-dot-sage" aria-hidden="true" />
-              {demoOrders} demo orders
-            </span>
-          </div>
-          <p className="ma-page-subtitle">
-            Place a demo order with zero live charges to see Admin metrics update.
-          </p>
-        </section>
-
-        <section className="ma-stack">
-          {DEMO_PRODUCTS.map((product) => (
-            <article key={product.id} className="ma-partner-card">
-              <div className="ma-queue-left">
-                <div className="ma-queue-thumb">
-                  <img src={product.image} alt={product.name} />
-                </div>
-                <div className="ma-queue-info">
-                  <h3 className="ma-queue-name">{product.name}</h3>
-                  <p className="ma-queue-meta">
-                    {product.subtitle} · {product.priceLabel}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="ma-btn-plum"
-                onClick={() => onPlaceDemoOrder(product.name)}
-              >
-                <ShoppingBag size={14} />
-                <span>Place order</span>
-              </button>
-            </article>
-          ))}
-        </section>
-      </div>
-    );
-  }
-
-  return (
-    <div className="ma-stack" style={{ gap: 20 }}>
-      <section className="ma-page-header">
-        <div className="ma-eyebrow">THE MEMBER PERSPECTIVE</div>
-        <div className="ma-title-row">
-          <h2 className="ma-display-title">
-            Find your
-            <br />
-            next ritual.
-          </h2>
-          <span className="ma-status-pill">
-            <span className="ma-dot-sage" aria-hidden="true" />
-            User demo
-          </span>
-        </div>
-        <p className="ma-page-subtitle">
-          Discover thoughtful local studios and record sessions in the shared demo.
-        </p>
-      </section>
-
-      <section className="ma-kpi-grid">
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">Demo orders</span>
-            <ShoppingBag className="ma-kpi-icon" size={18} strokeWidth={1.7} />
-          </div>
-          <div className="ma-kpi-value">{demoOrders}</div>
-          <div className="ma-kpi-caption">Shared demo state · all perspectives</div>
-        </article>
-
-        <article className="ma-kpi-card">
-          <div className="ma-kpi-top">
-            <span className="ma-kpi-label">
-              Demo sessions
-              <br />
-              completed
-            </span>
-            <CheckCircle2 className="ma-kpi-icon" size={18} strokeWidth={1.7} />
-          </div>
-          <div className="ma-kpi-value">{demoSessionsCompleted}</div>
-          <div className="ma-kpi-caption">Shared demo state · all perspectives</div>
-        </article>
-      </section>
-
-      <section className="ma-card">
-        <h3 className="ma-card-title">Approved spaces</h3>
-        <p className="ma-card-subtitle">Partner studios currently open in the community</p>
-        <div className="ma-queue-list">
-          {partners
-            .filter((p) => p.status === 'approved')
-            .map((partner) => (
-              <div key={partner.id} className="ma-queue-item">
-                <div className="ma-queue-left">
-                  <div className="ma-queue-thumb">
-                    <img src={partner.image} alt={partner.name} />
-                  </div>
-                  <div className="ma-queue-info">
-                    <h4 className="ma-queue-name">{partner.name}</h4>
-                    <p className="ma-queue-meta" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <MapPin size={12} />
-                      <span>
-                        {partner.location} · {partner.specialty}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="ma-btn-soft"
-                  onClick={() => onCompleteSession(`${partner.name} intro`)}
-                >
-                  <Play size={13} />
-                  <span>Try demo</span>
-                </button>
-              </div>
-            ))}
-        </div>
-      </section>
-    </div>
-  );
+  </div>;
 }

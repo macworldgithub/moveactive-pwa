@@ -17,7 +17,7 @@ export default defineConfig({
         theme_color: '#f2eee8',
         background_color: '#f8f6f2',
         display: 'standalone',
-        orientation: 'portrait-primary',
+        orientation: 'any',
         scope: '/',
         start_url: '/?source=pwa',
         categories: ['fitness', 'health', 'sports'],
@@ -49,7 +49,7 @@ export default defineConfig({
         skipWaiting: true,
       },
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
     }),
   ],
