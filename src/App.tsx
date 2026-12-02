@@ -11,9 +11,9 @@ import { WorkspaceHeader } from './components/WorkspaceHeader';
 import { InstallBanner } from './components/InstallBanner';
 import { usePwaInstall } from './hooks/usePwaInstall';
 import { useExperienceRoute } from './hooks/useExperienceRoute';
-import { createInitialDemoState, DEMO_PRODUCTS } from './data/demoData';
+import { createFreshDemoState, createInitialDemoState, DEMO_PRODUCTS } from './data/demoData';
 import type { ActivityEntry, AdminTab, DemoOrder, OrderStatus, Perspective, SharedDemoState, StudioTab, UserTab } from './types/demo';
-const STATE_KEY = 'moveactive.experience.v4';
+const STATE_KEY = 'moveactive.experience.v5';
 function initialState(): SharedDemoState {
   try {
     const raw = localStorage.getItem(STATE_KEY);
@@ -28,7 +28,18 @@ function initialState(): SharedDemoState {
   return createInitialDemoState();
 }
 function activity(title: string, detail: string, perspective: Perspective): ActivityEntry {
-  return { id: crypto.randomUUID(), title, detail, perspective, timestampLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+  const now = new Date();
+  const datePart = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const timePart = now
+    .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
+    .toLowerCase();
+  return {
+    id: crypto.randomUUID(),
+    title,
+    detail,
+    perspective,
+    timestampLabel: `${datePart}, ${timePart}`,
+  };
 }
 export function App() {
   const { route, navigate, switchRole } = useExperienceRoute();
@@ -40,7 +51,7 @@ export function App() {
   const pwa = usePwaInstall();
   useEffect(() => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch { /* Storage optional. */ } }, [state]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 3500); return () => clearTimeout(timer); }, [toast]);
-  const reset = () => { setState(createInitialDemoState()); setResetVersion(v => v + 1); setToast('Demo reset. A fresh start.'); };
+  const reset = () => { setState(createFreshDemoState()); setResetVersion(v => v + 1); setToast('Demo reset. A fresh start.'); };
   const approve = (id: string) => {
     setState(prev => { const p = prev.partners.find(p => p.id === id); return !p || p.status === 'approved' ? prev : { ...prev, partners: prev.partners.map(p => p.id === id ? { ...p, status: 'approved' } : p), activities: [activity(`Approved partner · ${p.name}`, p.location, 'admin'), ...prev.activities] }; });
     setToast('Partner approved in the shared demo');
@@ -67,7 +78,7 @@ export function App() {
     setToast(`Demo order marked ${status.toLowerCase()}`);
   };
   const updateProfile = (profile: { name: string; suburb: string; about: string }) => {
-    setState(prev => ({ ...prev, partners: prev.partners.map(p => p.id === 'partner-stillness' ? { ...p, name: profile.name, location: profile.suburb, description: profile.about } : p), activities: [activity('Updated studio details', `${profile.name} · ${profile.suburb}`, 'studio'), ...prev.activities] }));
+    setState(prev => ({ ...prev, partners: prev.partners.map(p => p.id === 'partner-stillness' ? { ...p, name: profile.name, location: profile.suburb, description: profile.about } : p), activities: [activity(`Updated ${profile.name}`, 'Partner workspace', 'studio'), ...prev.activities] }));
     setToast('Your shared demo profile has been saved');
   };
   const studio = state.partners.find(p => p.id === 'partner-stillness')!;

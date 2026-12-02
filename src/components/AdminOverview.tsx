@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Play,
   ShoppingBag,
+  Store,
   Users,
 } from 'lucide-react';
 import { ASSETS } from '../assets/images';
@@ -22,6 +23,19 @@ interface AdminOverviewProps {
   onViewActivity: () => void;
 }
 
+function renderActivityIcon(item: ActivityEntry) {
+  if (item.orderId || item.title.toLowerCase().includes('order')) {
+    return <ShoppingBag size={17} strokeWidth={1.75} />;
+  }
+  if (item.title.toLowerCase().includes('session')) {
+    return <CheckCircle2 size={17} strokeWidth={1.75} />;
+  }
+  if (item.title.toLowerCase().includes('publish')) {
+    return <Play size={17} strokeWidth={1.75} />;
+  }
+  return <Store size={17} strokeWidth={1.75} />;
+}
+
 export function AdminOverview({
   demoOrders,
   demoSessionsCompleted,
@@ -31,7 +45,6 @@ export function AdminOverview({
   onExplorePartners,
   onViewActivity,
 }: AdminOverviewProps) {
-
   const pendingPartners = partners.filter((p) => p.status === 'awaiting_review');
   const visibleActivities = activities.slice(0, 4);
 
@@ -42,7 +55,9 @@ export function AdminOverview({
         <div className="ma-eyebrow">THE PARTNER PERSPECTIVE</div>
         <div className="ma-title-row">
           <h1 className="ma-display-title">
-            A little perspective.
+            A little
+            <br />
+            perspective.
           </h1>
           <span className="ma-status-pill">
             <span className="ma-dot-sage" aria-hidden="true" />
@@ -118,7 +133,11 @@ export function AdminOverview({
           </div>
         </div>
 
-        <div className="ma-chart-area" role="img" aria-label="Bar chart showing Mon through Sun illustrative session starts with Saturday peak">
+        <div
+          className="ma-chart-area"
+          role="img"
+          aria-label="Bar chart showing Mon through Sun illustrative session starts with Saturday peak"
+        >
           <div className="ma-chart-gridlines">
             <div className="ma-chart-line" />
             <div className="ma-chart-line" />
@@ -189,8 +208,8 @@ export function AdminOverview({
 
         <div className="ma-curated-media">
           <img
-            src={ASSETS.curatedStudio}
-            alt="Curated partner movement studio"
+            src={ASSETS.lifestyle}
+            alt="Movement member holding a rolled studio mat"
           />
         </div>
       </section>
@@ -223,11 +242,16 @@ export function AdminOverview({
           <div className="ma-activity-list">
             {visibleActivities.map((item) => (
               <div key={item.id} className="ma-activity-item">
-                <div className="ma-activity-main">
-                  <span className="ma-activity-title">{item.title}</span>
-                  <span className="ma-activity-meta">
-                    {item.detail} · {item.timestampLabel}
-                  </span>
+                <div className="ma-activity-left">
+                  <div className="ma-activity-icon-box" aria-hidden="true">
+                    {renderActivityIcon(item)}
+                  </div>
+                  <div className="ma-activity-main">
+                    <span className="ma-activity-title">{item.title}</span>
+                    <span className="ma-activity-meta">
+                      {item.detail} · {item.timestampLabel}
+                    </span>
+                  </div>
                 </div>
                 <span className="ma-role-chip">
                   {item.perspective.charAt(0).toUpperCase() + item.perspective.slice(1)}
@@ -269,21 +293,14 @@ export function AdminOverview({
             ))}
           </div>
         ) : (
-          <div className="ma-empty-state" style={{ paddingTop: 26, paddingBottom: 8 }}>
-            <h4 className="ma-empty-title">All applications reviewed</h4>
+          <div className="ma-empty-state" style={{ paddingTop: 34, paddingBottom: 16 }}>
+            <div className="ma-empty-icon-box" aria-hidden="true">
+              <CheckCircle2 size={20} strokeWidth={1.75} />
+            </div>
+            <h4 className="ma-empty-title">All caught up</h4>
             <p className="ma-empty-copy">
-              Every seeded partner space has been approved. Visit Partners to manage listings or reset
-              the demo anytime.
+              Every seeded studio has been approved in this demo.
             </p>
-            <button
-              type="button"
-              className="ma-btn-soft"
-              style={{ marginTop: 14 }}
-              onClick={onExplorePartners}
-            >
-              <span>View partners</span>
-              <ArrowRight size={14} />
-            </button>
           </div>
         )}
       </section>

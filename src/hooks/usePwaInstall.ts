@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 export interface BeforeInstallPromptEvent extends Event {
@@ -26,6 +26,7 @@ function checkIosSafari(): boolean {
 }
 
 export function usePwaInstall() {
+  const installPending = useRef(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(checkStandalone);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -74,14 +75,20 @@ export function usePwaInstall() {
   }, []);
 
   const promptInstall = useCallback(async () => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    setInstallOutcome(choice.outcome);
-    if (choice.outcome === 'accepted') {
+    if (!deferredPrompt || installPending.current) return false;
+    installPending.current = true;
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      setInstallOutcome(choice.outcome);
+      return choice.outcome === 'accepted';
+    } catch {
+      return false;
+    } finally {
+      // Each browser install event can only be prompted once, including dismissal.
       setDeferredPrompt(null);
+      installPending.current = false;
     }
-    return choice.outcome === 'accepted';
   }, [deferredPrompt]);
 
   const dismissOfflineReady = useCallback(() => setOfflineReady(false), [setOfflineReady]);

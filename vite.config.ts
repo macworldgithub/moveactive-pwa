@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
@@ -14,8 +14,8 @@ export default defineConfig({
         short_name: 'MoveActive',
         description:
           'The MoveActive Experience — Interactive demo across Admin, Studio, and User perspectives.',
-        theme_color: '#f2eee8',
-        background_color: '#f8f6f2',
+        theme_color: '#f0ede6',
+        background_color: '#f8f7f4',
         display: 'standalone',
         orientation: 'any',
         scope: '/',
@@ -46,7 +46,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,webp,svg,woff2}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
+        skipWaiting: false,
       },
       devOptions: {
         enabled: false,

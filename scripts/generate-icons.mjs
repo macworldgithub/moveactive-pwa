@@ -5,52 +5,15 @@ import sharp from 'sharp';
 const publicDir = path.resolve(process.cwd(), 'public');
 fs.mkdirSync(publicDir, { recursive: true });
 
+// Use the same official wordmark as the app instead of the older workout icon.
+const wordmark = fs.readFileSync(path.resolve('src/assets/moveactive-logo.png')).toString('base64');
 function buildIconSvg({ maskable = false } = {}) {
-  const paddingScale = maskable ? 0.72 : 1;
-  const rx = maskable ? 0 : 112;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="55%" stop-color="#0b1120"/>
-      <stop offset="100%" stop-color="#070b14"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="50%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
-    </linearGradient>
-    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.06"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="${rx}" fill="url(#bg)"/>
-  <g transform="translate(256 256) scale(${paddingScale}) translate(-256 -256)">
-    <circle cx="256" cy="256" r="176" fill="url(#glow)" stroke="#1e293b" stroke-width="6"/>
-    <circle
-      cx="256"
-      cy="256"
-      r="146"
-      fill="none"
-      stroke="url(#accent)"
-      stroke-width="26"
-      stroke-linecap="round"
-      stroke-dasharray="710 210"
-      transform="rotate(-120 256 256)"
-    />
-    <path
-      d="M150 274 L206 274 L232 206 L270 318 L302 238 L322 274 L364 274"
-      fill="none"
-      stroke="#f8fafc"
-      stroke-width="24"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <circle cx="364" cy="274" r="14" fill="#34d399"/>
-  </g>
-</svg>`;
+  const width = maskable ? 352 : 432;
+  const x = (512 - width) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="${maskable ? 0 : 104}" fill="#f8f7f4"/>
+    <image x="${x}" y="204" width="${width}" height="104" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${wordmark}"/>
+  </svg>`;
 }
 
 const standardSvg = buildIconSvg({ maskable: false });
