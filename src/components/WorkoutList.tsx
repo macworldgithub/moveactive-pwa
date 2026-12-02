@@ -1,6 +1,6 @@
-import { Calendar, Clock, Flame, MapPin, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { CATEGORIES, CATEGORY_LIST, toLocalDateISO } from '../data/presets';
+import { Calendar, Flame, MapPin, Timer, Trash2 } from 'lucide-react';
+import { CATEGORIES, CATEGORY_LIST } from '../data/presets';
 import type { ActivityCategory, WorkoutEntry } from '../types/activity';
 import { CategoryIcon } from './CategoryIcon';
 
@@ -9,50 +9,71 @@ interface WorkoutListProps {
   onDelete: (id: string) => void;
   title?: string;
   limit?: number;
+  showFilter?: boolean;
 }
 
-export function WorkoutList({ workouts, onDelete, title = 'Recent Workouts', limit }: WorkoutListProps) {
+function formatReadableDate(dateISO: string): string {
+  const [y, m, d] = dateISO.split('-').map(Number);
+  if (!y || !m || !d) return dateISO;
+  const date = new Date(y, m - 1, d);
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    weekday: 'short',
+  }).format(date);
+}
+
+export function WorkoutList({
+  workouts,
+  onDelete,
+  title = 'Recent Workouts',
+  limit,
+  showFilter = false,
+}: WorkoutListProps) {
   const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
 
-  const todayISO = toLocalDateISO();
-  const filtered = workouts
-    .filter((w) => filter === 'all' || w.category === filter)
-    .sort((a, b) => (a.dateISO === b.dateISO ? b.createdAt - a.createdAt : b.dateISO.localeCompare(a.dateISO)));
-
-  const visible = limit ? filtered.slice(0, limit) : filtered;
+  const filtered =
+    filter === 'all' ? workouts : workouts.filter((w) => w.category === filter);
+  const visible = typeof limit === 'number' ? filtered.slice(0, limit) : filtered;
 
   return (
     <section className="card" aria-label={title}>
-      <div className="card-header">
+      <div className="card__header">
         <div>
           <h2>{title}</h2>
-          <p className="muted">{filtered.length} logged {filtered.length === 1 ? 'session' : 'sessions'}</p>
+          <p className="muted">
+            {filtered.length} {filtered.length === 1 ? 'session' : 'sessions'} stored offline
+          </p>
         </div>
       </div>
 
-      <div className="filter-row">
-        <button
-          type="button"
-          className={`chip chip-sm ${filter === 'all' ? 'active' : ''}`}
-          onClick={() => setFilter('all')}
-        >
-          All
-        </button>
-        {CATEGORY_LIST.map((cat) => (
+      {showFilter && (
+        <div className="category-pills category-pills--compact">
           <button
-            key={cat.id}
             type="button"
-            className={`chip chip-sm ${filter === cat.id ? 'active' : ''}`}
-            onClick={() => setFilter(cat.id)}
+            className={`pill ${filter === 'all' ? 'pill--active' : ''}`}
+            onClick={() => setFilter('all')}
           >
-            {cat.label}
+            All
           </button>
-        ))}
-      </div>
+          {CATEGORY_LIST.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`pill ${filter === item.id ? 'pill--active' : ''}`}
+              onClick={() => setFilter(item.id)}
+            >
+              <CategoryIcon category={item.id} size={14} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <div className="empty-state">
-          <p>No workouts match this filter yet. Tap <strong>Log Workout</strong> to record your next session.</p>
+          <p>No workouts logged here yet.</p>
+          <p className="muted">Tap “Log Workout” or start the live timer to record your first session.</p>
         </div>
       ) : (
         <ul className="workout-list">
@@ -61,43 +82,38 @@ export function WorkoutList({ workouts, onDelete, title = 'Recent Workouts', lim
             return (
               <li key={workout.id} className="workout-item">
                 <div
-                  className="workout-icon"
-                  style={{ backgroundColor: meta.bgTint, color: meta.accent }}
+                  className="workout-item__badge"
+                  style={{ color: meta.accent, background: meta.bgTint }}
                 >
-                  <CategoryIcon category={workout.category} size={20} />
+                  <CategoryIcon category={workout.category} size={19} />
                 </div>
 
-                <div className="workout-main">
-                  <div className="workout-top">
+                <div className="workout-item__main">
+                  <div className="workout-item__top">
                     <strong>{workout.title}</strong>
-                    <span className="workout-category-tag" style={{ color: meta.accent }}>
-                      {meta.label}
+                    <span className="workout-item__date">
+                      <Calendar size={12} /> {formatReadableDate(workout.dateISO)}
                     </span>
                   </div>
-
-                  <div className="workout-metrics">
+                  <div className="workout-item__metrics">
                     <span>
-                      <Clock size={13} /> {workout.durationMin} min
+                      <Timer size={13} /> {workout.durationMin} min
                     </span>
                     <span>
                       <Flame size={13} /> {workout.calories} kcal
                     </span>
-                    {workout.distanceKm !== undefined && (
+                    {typeof workout.distanceKm === 'number' && (
                       <span>
                         <MapPin size={13} /> {workout.distanceKm} km
                       </span>
                     )}
-                    <span>
-                      <Calendar size={13} /> {workout.dateISO === todayISO ? 'Today' : workout.dateISO}
-                    </span>
                   </div>
-
-                  {workout.notes && <p className="workout-notes">{workout.notes}</p>}
+                  {workout.notes && <p className="workout-item__notes">{workout.notes}</p>}
                 </div>
 
                 <button
                   type="button"
-                  className="icon-btn danger"
+                  className="icon-btn icon-btn--danger"
                   onClick={() => onDelete(workout.id)}
                   aria-label={`Delete ${workout.title}`}
                   title="Delete workout"

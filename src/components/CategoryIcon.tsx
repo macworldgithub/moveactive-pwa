@@ -1,4 +1,11 @@
-import { Bike, Dumbbell, Flame, Footprints, Sparkles, Timer } from 'lucide-react';
+import {
+  Activity,
+  Bike,
+  Dumbbell,
+  Flame,
+  Footprints,
+  Sparkles,
+} from 'lucide-react';
 import type { ActivityCategory } from '../types/activity';
 
 interface CategoryIconProps {
@@ -10,7 +17,7 @@ interface CategoryIconProps {
 export function CategoryIcon({ category, size = 18, className }: CategoryIconProps) {
   switch (category) {
     case 'run':
-      return <Footprints size={size} className={className} />;
+      return <Activity size={size} className={className} />;
     case 'walk':
       return <Footprints size={size} className={className} />;
     case 'cycle':
@@ -21,7 +28,5 @@ export function CategoryIcon({ category, size = 18, className }: CategoryIconPro
       return <Flame size={size} className={className} />;
     case 'yoga':
       return <Sparkles size={size} className={className} />;
-    default:
-      return <Timer size={size} className={className} />;
   }
 }

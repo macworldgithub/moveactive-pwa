@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3f1ed"/>
+      <stop offset="100%" stop-color="#e5e1d8"/>
+    </linearGradient>
+    <linearGradient id="mat" x1="120" y1="360" x2="520" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#615852"/>
+      <stop offset="50%" stop-color="#48403b"/>
+      <stop offset="100%" stop-color="#352f2b"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="250" y1="40" x2="470" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d4a183"/>
+      <stop offset="100%" stop-color="#b98364"/>
+    </linearGradient>
+    <linearGradient id="wear" x1="220" y1="200" x2="500" y2="780" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3f3a32"/>
+      <stop offset="100%" stop-color="#2b2722"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- Soft architectural studio shadow -->
+  <ellipse cx="380" cy="400" rx="210" ry="340" fill="#dedad0" opacity="0.45"/>
+  <!-- Silhouette figure carrying yoga mat -->
+  <path d="M350 70 C395 70 420 110 412 155 C406 188 380 205 352 205 C328 205 312 185 314 150 C316 105 330 70 350 70Z" fill="url(#skin)"/>
+  <path d="M335 190 C310 230 270 290 250 370 C240 420 265 480 285 520 L255 760 L475 760 L490 480 C505 380 485 245 430 200 C405 185 360 180 335 190Z" fill="url(#wear)"/>
+  <!-- Arm & strap -->
+  <path d="M405 210 C455 245 465 330 430 375 C405 405 340 405 295 385 C270 373 255 350 270 328 C285 308 320 325 350 335 C382 346 405 330 405 295 C405 262 390 235 375 218Z" fill="url(#skin)"/>
+  <!-- Mat strap -->
+  <path d="M430 195 L235 390 L255 408 L448 212Z" fill="#231f1c"/>
+  <!-- Rolled yoga mat -->
+  <rect x="130" y="370" width="440" height="106" rx="53" fill="url(#mat)"/>
+  <ellipse cx="183" cy="423" rx="22" ry="53" fill="#2d2724"/>
+  <ellipse cx="183" cy="423" rx="11" ry="26" fill="#4e4641"/>
+</svg>

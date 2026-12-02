@@ -1,5 +1,7 @@
 import {
   Calendar,
+  Activity,
+  Settings,
   BarChart3,
   Compass,
   FileText,
@@ -105,6 +107,16 @@ export function WorkspaceHeader({
             >
               <Play size={16} strokeWidth={1.8} />
               <span>Content</span>
+            </button>
+            <button type="button" className={`ma-subnav-tab ${adminTab === 'orders' ? 'active' : ''}`} onClick={() => onSelectAdminTab('orders')}>
+              <ShoppingBag size={16} strokeWidth={1.8} /><span>Orders</span>
+              {demoOrdersCount > 0 && <span className="ma-tab-badge">{demoOrdersCount}</span>}
+            </button>
+            <button type="button" className={`ma-subnav-tab ${adminTab === 'attribution' ? 'active' : ''}`} onClick={() => onSelectAdminTab('attribution')}>
+              <Activity size={16} strokeWidth={1.8} /><span>Attribution</span>
+            </button>
+            <button type="button" className={`ma-subnav-tab ${adminTab === 'settings' ? 'active' : ''}`} onClick={() => onSelectAdminTab('settings')}>
+              <Settings size={16} strokeWidth={1.8} /><span>Settings</span>
             </button>
           </nav>
         )}
@@ -212,3 +224,4 @@ export function WorkspaceHeader({
     </section>
   );
 }
+

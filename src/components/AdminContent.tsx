@@ -1,76 +1,46 @@
-import { Clock, Play } from 'lucide-react';
-import type { MovementClass } from '../types/demo';
+import { Activity, ArrowDownRight, BarChart3, ExternalLink, Eye, Filter, PackageCheck, Search, Settings, ShoppingBag, UsersRound, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { ActivityEntry, MovementClass } from '../types/demo';
 
-interface AdminContentProps {
-  classes: MovementClass[];
-  onTogglePublished: (classId: string) => void;
-}
+interface AdminContentProps { classes: MovementClass[]; onTogglePublished: (classId: string) => void; }
 
 export function AdminContent({ classes, onTogglePublished }: AdminContentProps) {
-  return (
-    <div className="ma-stack" style={{ gap: 20 }}>
-      <section className="ma-page-header">
-        <div className="ma-eyebrow">CURATED CONTENT</div>
-        <div className="ma-title-row">
-          <h2 className="ma-display-title">
-            Considered
-            <br />
-            movement.
-          </h2>
-          <span className="ma-status-pill">
-            <span className="ma-dot-sage" aria-hidden="true" />
-            {classes.filter((c) => c.published).length} published
-          </span>
-        </div>
-        <p className="ma-page-subtitle">
-          Guided sessions and studio series available across the MoveActive demo.
-        </p>
-      </section>
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [preview, setPreview] = useState<MovementClass | null>(null);
+  const filtered = useMemo(() => classes.filter((item) => `${item.title} ${item.studioName} ${item.modality}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'all' || (filter === 'published' ? item.published : !item.published))), [classes, filter, query]);
 
-      <section className="ma-content-grid" aria-label="Content library">
-        {classes.map((item) => (
-          <article key={item.id} className="ma-media-card">
-            <div className="ma-media-cover">
-              <img src={item.image} alt={item.title} />
-            </div>
-            <div className="ma-media-body">
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <span className="ma-tag-pill" style={{ marginTop: 0 }}>
-                    {item.modality}
-                  </span>
-                  <span
-                    className={`ma-pill-status ${item.published ? 'approved' : 'pending'}`}
-                  >
-                    {item.published ? 'Live' : 'Draft'}
-                  </span>
-                </div>
-                <h3 className="ma-queue-name" style={{ marginTop: 12 }}>
-                  {item.title}
-                </h3>
-                <p className="ma-queue-meta">
-                  {item.studioName} · {item.level}
-                </p>
-              </div>
+  return <div className="ma-stack admin-content-page">
+    <section className="ma-page-header"><div className="ma-eyebrow">CURATED CONTENT</div><div className="ma-title-row"><h2 className="ma-display-title">Content.</h2><span className="ma-status-pill"><span className="ma-dot-sage" />{classes.filter((item) => item.published).length} published</span></div><p className="ma-page-subtitle">Thoughtful movement, ready to be discovered.</p></section>
+    <section className="admin-content-tools"><label className="studio-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions or instructors" aria-label="Search sessions or instructors" /></label><label className="admin-filter"><Filter size={15} /><select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} aria-label="Filter content"><option value="all">All content</option><option value="published">Published</option><option value="draft">Drafts</option></select></label><p className="studio-content-note">Seeded content library · Publishing changes the shared User experience immediately. Video playback and uploads are not connected.</p></section>
+    {filtered.length ? <section className="admin-content-grid" aria-label="Content library">{filtered.map((item) => <article className="admin-content-card" key={item.id}>
+      <div className="admin-content-cover"><img src={item.image} alt="" /><button type="button" className="studio-preview-orb" aria-label={`Preview ${item.title}`} onClick={() => setPreview(item)}><Eye size={21} /></button><span>{item.durationMin} min · seeded</span></div>
+      <div className="admin-content-body"><div className="studio-content-badges"><span className={`ma-pill-status ${item.published ? 'approved' : 'pending'}`}>{item.published ? 'Published' : 'Draft'}</span>{item.premium && <span className="studio-premium">✧ Premium</span>}</div><h3>{item.title}</h3><p className="studio-content-byline">{item.studioName} · {item.modality}</p>
+        {!!item.essentials?.length && <div className="studio-essentials"><span className="ma-eyebrow">TAGGED ESSENTIALS</span>{item.essentials.map((essential) => <div className="studio-essential" key={`${item.id}-${essential.name}`}><img src={essential.image} alt="" /><span><strong>{essential.name}</strong><small>{essential.variant}</small></span></div>)}</div>}
+        <div className="admin-content-actions"><button type="button" className="ma-btn-soft" onClick={() => setPreview(item)}>Preview <Eye size={15} /></button><button type="button" className={item.published ? 'ma-btn-soft' : 'ma-btn-plum'} onClick={() => onTogglePublished(item.id)}>{item.published ? <>Unpublish <X size={15} /></> : <>Publish <ExternalLink size={15} /></>}</button></div>
+      </div>
+    </article>)}</section> : <section className="ma-card admin-empty"><Search size={21} /><h3>No content found</h3><p>Try another session title or filter.</p></section>}
+    {preview && <div className="ma-modal-backdrop" role="presentation" onClick={() => setPreview(null)}><section className="ma-modal studio-preview-modal" role="dialog" aria-modal="true" aria-label="Session preview" onClick={(event) => event.stopPropagation()}><div className="ma-modal-head"><h3 className="ma-card-title">Session preview</h3><button className="ma-icon-circle-btn" type="button" aria-label="Close" onClick={() => setPreview(null)}><X size={18} /></button></div><img className="studio-preview-image" src={preview.image} alt="" /><span className={`ma-pill-status ${preview.published ? 'approved' : 'pending'}`}>{preview.published ? 'Published' : 'Draft'} · {preview.durationMin} min</span><h4>{preview.title}</h4><p>{preview.studioName} · {preview.modality}</p><small>Video playback is not connected in this demo.</small></section></div>}
+  </div>;
+}
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 }}>
-                <span className="ma-kpi-caption" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Clock size={13} />
-                  {item.durationMin} min
-                </span>
-                <button
-                  type="button"
-                  className="ma-btn-soft"
-                  onClick={() => onTogglePublished(item.id)}
-                >
-                  <Play size={13} />
-                  <span>{item.published ? 'Unpublish' : 'Publish'}</span>
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
-    </div>
-  );
+export function AdminOrders({ demoOrders, activities }: { demoOrders: number; activities: ActivityEntry[] }) {
+  const orderActivity = activities.filter((item) => item.title.toLowerCase().includes('order'));
+  return <div className="ma-stack"><section className="ma-page-header"><div className="ma-eyebrow">COMMERCE OVERVIEW</div><div className="ma-title-row"><h2 className="ma-display-title">Orders.</h2><span className="ma-status-pill"><span className="ma-dot-sage" />Demo workspace</span></div><p className="ma-page-subtitle">A clear view of demo orders across the MoveActive community.</p></section><section className="ma-kpi-grid"><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Total demo orders</span><ShoppingBag className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">{demoOrders}</div><div className="ma-kpi-caption">Shared demo state · all perspectives</div></article><article className="ma-kpi-card"><div className="ma-kpi-top"><span className="ma-kpi-label">Recorded activity</span><Activity className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">{orderActivity.length}</div><div className="ma-kpi-caption">Order events in this session</div></article></section><section className="ma-card"><div className="ma-card-heading-row"><div><h3 className="ma-card-title">Recent orders</h3><p className="ma-card-subtitle">Simulated orders from studio and member views</p></div><PackageCheck className="ma-kpi-icon" size={20} /></div>{orderActivity.length ? <div className="ma-activity-list">{orderActivity.map((item) => <div className="ma-activity-item" key={item.id}><div className="ma-activity-main"><strong className="ma-activity-title">{item.detail}</strong><span className="ma-activity-meta">{item.timestampLabel} · {item.perspective}</span></div><span className="ma-pill-status approved">Demo</span></div>)}</div> : <div className="ma-empty-state"><div className="ma-empty-icon-box"><ShoppingBag size={20} /></div><h4 className="ma-empty-title">No orders yet</h4><p className="ma-empty-copy">Place a demo order from the Studio or User view to see it recorded here.</p></div>}</section></div>;
+}
+
+export function AdminAttribution({ activities }: { activities: ActivityEntry[] }) {
+  const events = activities.filter((item) => /order|session|profile|partner|publish|feature/i.test(item.title));
+  const bySource = ['admin', 'studio', 'user'].map((source) => ({ source, count: activities.filter((item) => item.perspective === source).length }));
+  return <div className="ma-stack"><section className="ma-page-header"><div className="ma-eyebrow">COMMUNITY SIGNALS</div><div className="ma-title-row"><h2 className="ma-display-title">Attribution.</h2><span className="ma-status-pill"><span className="ma-dot-sage" />Shared demo</span></div><p className="ma-page-subtitle">Understand where community activity is coming from.</p></section><section className="ma-kpi-grid">{bySource.map(({ source, count }) => <article className="ma-kpi-card" key={source}><div className="ma-kpi-top"><span className="ma-kpi-label">{source[0].toUpperCase() + source.slice(1)} actions</span><UsersRound className="ma-kpi-icon" size={18} /></div><div className="ma-kpi-value">{count}</div><div className="ma-kpi-caption">Actions recorded in this demo</div></article>)}</section><section className="ma-card"><div className="ma-card-heading-row"><div><h3 className="ma-card-title">Activity attribution</h3><p className="ma-card-subtitle">Recent events grouped by source perspective</p></div><BarChart3 className="ma-kpi-icon" size={20} /></div>{events.length ? <div className="ma-activity-list">{events.map((item) => <div className="ma-activity-item" key={item.id}><div className="ma-activity-main"><strong className="ma-activity-title">{item.title}</strong><span className="ma-activity-meta">{item.detail} · {item.timestampLabel}</span></div><span className="ma-role-chip">{item.perspective}</span></div>)}</div> : <div className="ma-empty-state"><div className="ma-empty-icon-box"><Activity size={20} /></div><h4 className="ma-empty-title">Your demo starts here</h4><p className="ma-empty-copy">Actions from Admin, Studio and User experiences will appear here.</p></div>}</section><p className="studio-content-note">Attribution metrics are illustrative and based only on actions recorded during this demo session.</p></div>;
+}
+
+export function AdminSettings({ onReset }: { onReset: () => void }) {
+  const [settings, setSettings] = useState({ partnerApplications: true, contentPublishing: true, demoNotifications: false });
+  const toggle = (key: keyof typeof settings) => setSettings((current) => ({ ...current, [key]: !current[key] }));
+  return <div className="ma-stack"><section className="ma-page-header"><div className="ma-eyebrow">WORKSPACE PREFERENCES</div><div className="ma-title-row"><h2 className="ma-display-title">Settings.</h2><span className="ma-status-pill"><span className="ma-dot-sage" />Admin demo</span></div><p className="ma-page-subtitle">Manage the way this interactive workspace behaves.</p></section><section className="ma-card"><div className="ma-card-heading-row"><div><h3 className="ma-card-title">Workspace controls</h3><p className="ma-card-subtitle">These local preferences apply to this demo.</p></div><Settings className="ma-kpi-icon" size={20} /></div><div className="admin-settings-list"><AdminSetting label="Partner applications" description="Allow seeded partners to be approved" checked={settings.partnerApplications} onChange={() => toggle('partnerApplications')} /><AdminSetting label="Content publishing" description="Show published sessions in the User experience" checked={settings.contentPublishing} onChange={() => toggle('contentPublishing')} /><AdminSetting label="Demo notifications" description="Show local confirmation notices for actions" checked={settings.demoNotifications} onChange={() => toggle('demoNotifications')} /></div></section><section className="ma-card admin-reset-card"><h3 className="ma-card-title">Reset demo workspace</h3><p className="ma-card-subtitle">Clear session activity and restore the original seeded partner, content and order state.</p><button type="button" className="ma-btn-soft" onClick={onReset}>Reset demo data <ArrowDownRight size={15} /></button></section></div>;
+}
+
+function AdminSetting({ label, description, checked, onChange }: { label: string; description: string; checked: boolean; onChange: () => void }) {
+  return <div className="admin-setting-row"><span><strong>{label}</strong><small>{description}</small></span><button type="button" className={`admin-toggle ${checked ? 'active' : ''}`} role="switch" aria-checked={checked} aria-label={label} onClick={onChange}><span /></button></div>;
 }

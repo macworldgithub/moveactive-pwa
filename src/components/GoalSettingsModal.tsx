@@ -1,97 +1,97 @@
+import { useState, type FormEvent } from 'react';
 import { Download, RotateCcw, X } from 'lucide-react';
-import { useState } from 'react';
 import type { DailyGoals } from '../types/activity';
 
 interface GoalSettingsModalProps {
-  isOpen: boolean;
+  open: boolean;
   goals: DailyGoals;
   onClose: () => void;
-  onSaveGoals: (goals: DailyGoals) => void;
+  onSaveGoals: (next: DailyGoals) => void;
   onExportData: () => void;
-  onResetSampleData: () => void;
+  onResetDemoData: () => void;
 }
 
 export function GoalSettingsModal({
-  isOpen,
+  open,
   goals,
   onClose,
   onSaveGoals,
   onExportData,
-  onResetSampleData,
+  onResetDemoData,
 }: GoalSettingsModalProps) {
-  const [activeMinutes, setActiveMinutes] = useState(String(goals.activeMinutes));
-  const [calories, setCalories] = useState(String(goals.calories));
-  const [weeklyWorkouts, setWeeklyWorkouts] = useState(String(goals.weeklyWorkouts));
+  const [activeMinutes, setActiveMinutes] = useState(goals.activeMinutes);
+  const [calories, setCalories] = useState(goals.calories);
+  const [weeklyWorkouts, setWeeklyWorkouts] = useState(goals.weeklyWorkouts);
 
-  if (!isOpen) return null;
+  if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
     onSaveGoals({
-      activeMinutes: Math.max(10, Number(activeMinutes) || 45),
-      calories: Math.max(50, Number(calories) || 450),
-      weeklyWorkouts: Math.max(1, Math.min(14, Number(weeklyWorkouts) || 5)),
+      activeMinutes: Math.max(5, activeMinutes),
+      calories: Math.max(50, calories),
+      weeklyWorkouts: Math.max(1, weeklyWorkouts),
     });
     onClose();
   };
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="goals-modal-title">
-      <div className="modal-panel">
-        <div className="modal-header">
+      <div className="modal">
+        <div className="modal__header">
           <h2 id="goals-modal-title">Goals &amp; Offline Data</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
             <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-form">
+        <form onSubmit={handleSubmit} className="form-grid">
           <div className="field">
             <label htmlFor="goal-minutes">Daily Active Minutes Goal</label>
             <input
               id="goal-minutes"
               type="number"
-              min={10}
+              min={5}
               max={300}
               value={activeMinutes}
-              onChange={(e) => setActiveMinutes(e.target.value)}
+              onChange={(e) => setActiveMinutes(Number(e.target.value))}
             />
           </div>
 
           <div className="field">
-            <label htmlFor="goal-calories">Daily Calorie Burn Target (kcal)</label>
+            <label htmlFor="goal-calories">Daily Calorie Burn Goal (kcal)</label>
             <input
               id="goal-calories"
               type="number"
               min={50}
               max={4000}
               value={calories}
-              onChange={(e) => setCalories(e.target.value)}
+              onChange={(e) => setCalories(Number(e.target.value))}
             />
           </div>
 
           <div className="field">
-            <label htmlFor="goal-weekly">Weekly Sessions Target</label>
+            <label htmlFor="goal-weekly">Weekly Sessions Goal</label>
             <input
               id="goal-weekly"
               type="number"
               min={1}
-              max={14}
+              max={21}
               value={weeklyWorkouts}
-              onChange={(e) => setWeeklyWorkouts(e.target.value)}
+              onChange={(e) => setWeeklyWorkouts(Number(e.target.value))}
             />
           </div>
 
-          <div className="data-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onExportData}>
+          <div className="settings-tools">
+            <button type="button" className="btn btn--secondary btn--sm" onClick={onExportData}>
               <Download size={15} />
-              Export JSON
+              Export JSON Backup
             </button>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn--secondary btn--sm"
               onClick={() => {
-                onResetSampleData();
+                onResetDemoData();
                 onClose();
               }}
             >
@@ -100,11 +100,11 @@ export function GoalSettingsModal({
             </button>
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <div className="modal__footer">
+            <button type="button" className="btn btn--secondary" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn--primary">
               Save Goals
             </button>
           </div>

@@ -1,37 +1,44 @@
-import { Flame, Trophy, Zap } from 'lucide-react';
+import { Flame, Timer, Trophy, Zap } from 'lucide-react';
 import type { DailyGoals } from '../types/activity';
 
 interface GoalRingsProps {
   todayMinutes: number;
   todayCalories: number;
-  weeklyCount: number;
+  weeklyWorkouts: number;
   streakDays: number;
   goals: DailyGoals;
 }
 
 interface RingProps {
   value: number;
-  target: number;
+  max: number;
   color: string;
   trackColor: string;
   label: string;
   unit: string;
 }
 
-function CircularRing({ value, target, color, trackColor, label, unit }: RingProps) {
+function ProgressRing({ value, max, color, trackColor, label, unit }: RingProps) {
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
-  const pct = Math.min(1, target > 0 ? value / target : 0);
+  const pct = max > 0 ? Math.min(1, value / max) : 0;
   const offset = circumference * (1 - pct);
 
   return (
     <div className="ring-card">
       <div className="ring-svg-wrap">
-        <svg viewBox="0 0 108 108" className="ring-svg" aria-hidden="true">
-          <circle cx="54" cy="54" r={radius} fill="none" stroke={trackColor} strokeWidth="10" />
+        <svg viewBox="0 0 112 112" className="ring-svg" aria-hidden="true">
           <circle
-            cx="54"
-            cy="54"
+            cx="56"
+            cy="56"
+            r={radius}
+            fill="none"
+            stroke={trackColor}
+            strokeWidth="10"
+          />
+          <circle
+            cx="56"
+            cy="56"
             r={radius}
             fill="none"
             stroke={color}
@@ -39,20 +46,19 @@ function CircularRing({ value, target, color, trackColor, label, unit }: RingPro
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
-            transform="rotate(-90 54 54)"
-            style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+            transform="rotate(-90 56 56)"
+            className="ring-progress"
           />
         </svg>
         <div className="ring-center">
-          <span className="ring-value">{value}</span>
-          <span className="ring-unit">/ {target}</span>
+          <span className="ring-pct">{Math.round(pct * 100)}%</span>
         </div>
       </div>
       <div className="ring-meta">
         <span className="ring-label">{label}</span>
-        <span className="ring-pct">
-          {Math.round(pct * 100)}% {unit}
-        </span>
+        <strong className="ring-value">
+          {value} <span className="ring-target">/ {max} {unit}</span>
+        </strong>
       </div>
     </div>
   );
@@ -61,61 +67,61 @@ function CircularRing({ value, target, color, trackColor, label, unit }: RingPro
 export function GoalRings({
   todayMinutes,
   todayCalories,
-  weeklyCount,
+  weeklyWorkouts,
   streakDays,
   goals,
 }: GoalRingsProps) {
   return (
-    <section className="stats-grid" aria-label="Daily progress">
-      <CircularRing
+    <section className="stats-grid" aria-label="Daily progress summary">
+      <ProgressRing
         value={todayMinutes}
-        target={goals.activeMinutes}
+        max={goals.activeMinutes}
         color="#34d399"
         trackColor="rgba(52, 211, 153, 0.14)"
         label="Active Minutes"
-        unit="today"
+        unit="min"
       />
-      <CircularRing
+      <ProgressRing
         value={todayCalories}
-        target={goals.calories}
+        max={goals.calories}
         color="#22d3ee"
         trackColor="rgba(34, 211, 238, 0.14)"
         label="Calories Burned"
         unit="kcal"
       />
-      <div className="stat-mini-stack">
-        <div className="mini-stat-card">
-          <div className="mini-stat-icon streak">
-            <Flame size={18} />
+
+      <div className="mini-kpi-column">
+        <div className="mini-kpi">
+          <div className="mini-kpi__icon mini-kpi__icon--amber">
+            <Zap size={18} />
           </div>
           <div>
-            <span className="mini-stat-label">Current Streak</span>
-            <strong className="mini-stat-value">
+            <span className="mini-kpi__label">Current Streak</span>
+            <strong className="mini-kpi__value">
               {streakDays} {streakDays === 1 ? 'day' : 'days'}
             </strong>
           </div>
         </div>
-        <div className="mini-stat-card">
-          <div className="mini-stat-icon weekly">
+
+        <div className="mini-kpi">
+          <div className="mini-kpi__icon mini-kpi__icon--emerald">
             <Trophy size={18} />
           </div>
           <div>
-            <span className="mini-stat-label">This Week</span>
-            <strong className="mini-stat-value">
-              {weeklyCount} / {goals.weeklyWorkouts} sessions
+            <span className="mini-kpi__label">Weekly Sessions</span>
+            <strong className="mini-kpi__value">
+              {weeklyWorkouts} / {goals.weeklyWorkouts}
             </strong>
           </div>
         </div>
-        <div className="mini-stat-card">
-          <div className="mini-stat-icon pace">
-            <Zap size={18} />
-          </div>
-          <div>
-            <span className="mini-stat-label">Daily Status</span>
-            <strong className="mini-stat-value">
-              {todayMinutes >= goals.activeMinutes ? 'Goal Hit!' : `${Math.max(0, goals.activeMinutes - todayMinutes)} min left`}
-            </strong>
-          </div>
+
+        <div className="mini-kpi-row">
+          <span className="chip chip--subtle">
+            <Timer size={13} /> {Math.max(0, goals.activeMinutes - todayMinutes)}m left today
+          </span>
+          <span className="chip chip--subtle">
+            <Flame size={13} /> {Math.max(0, goals.calories - todayCalories)} kcal to go
+          </span>
         </div>
       </div>
     </section>

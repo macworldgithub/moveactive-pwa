@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminContent } from './components/AdminContent';
+import { AdminAttribution, AdminContent, AdminOrders, AdminSettings } from './components/AdminContent';
 import { AdminOverview } from './components/AdminOverview';
 import { AdminPartners } from './components/AdminPartners';
 import { DemoInfoModal } from './components/DemoInfoModal';
@@ -213,6 +213,10 @@ export function App() {
           />
         )}
 
+        {perspective === 'admin' && adminTab === 'orders' && <AdminOrders demoOrders={demoState.demoOrders} activities={demoState.activities} />}
+        {perspective === 'admin' && adminTab === 'attribution' && <AdminAttribution activities={demoState.activities} />}
+        {perspective === 'admin' && adminTab === 'settings' && <AdminSettings onReset={handleResetDemo} />}
+
         {perspective === 'studio' && (
           <StudioView
             activeTab={studioTab}
@@ -269,3 +273,4 @@ export function App() {
 }
 
 export default App;
+

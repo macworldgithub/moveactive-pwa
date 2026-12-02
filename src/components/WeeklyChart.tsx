@@ -9,36 +9,46 @@ export function WeeklyChart({ days, targetMinutes }: WeeklyChartProps) {
   const maxMinutes = Math.max(targetMinutes, ...days.map((d) => d.minutes), 30);
 
   return (
-    <section className="card chart-card" aria-label="7-day activity overview">
-      <div className="card-header">
+    <section className="card" aria-label="7 day activity chart">
+      <div className="card__header">
         <div>
-          <h2>7-Day Activity</h2>
-          <p className="muted">Daily active minutes vs. {targetMinutes} min goal</p>
+          <h2>7-Day Momentum</h2>
+          <p className="muted">Daily active minutes vs. {targetMinutes}m goal</p>
         </div>
-        <span className="pill-badge">
-          {days.reduce((acc, d) => acc + d.minutes, 0)} min total
+        <span className="chip">
+          {days.reduce((sum, d) => sum + d.minutes, 0)} min total
         </span>
       </div>
 
-      <div className="bar-chart">
-        {days.map((day) => {
-          const heightPct = Math.round((day.minutes / maxMinutes) * 100);
-          const metGoal = day.minutes >= targetMinutes;
-
-          return (
-            <div key={day.dateISO} className="bar-col">
-              <span className="bar-value">{day.minutes > 0 ? `${day.minutes}m` : ''}</span>
-              <div className="bar-track">
-                <div
-                  className={`bar-fill ${metGoal ? 'met' : ''}`}
-                  style={{ height: `${Math.max(day.minutes > 0 ? 8 : 0, heightPct)}%` }}
-                  title={`${day.label}: ${day.minutes} min, ${day.calories} kcal`}
-                />
+      <div className="chart-wrap">
+        <div
+          className="chart-goal-line"
+          style={{ bottom: `${Math.min(100, (targetMinutes / maxMinutes) * 100)}%` }}
+          title={`Goal: ${targetMinutes} min`}
+        />
+        <div className="chart-bars">
+          {days.map((day) => {
+            const heightPct = Math.max(4, Math.round((day.minutes / maxMinutes) * 100));
+            const reachedGoal = day.minutes >= targetMinutes;
+            return (
+              <div key={day.dateISO} className="chart-col">
+                <span className="chart-value">{day.minutes > 0 ? `${day.minutes}m` : ''}</span>
+                <div className="chart-track">
+                  <div
+                    className={`chart-bar ${reachedGoal ? 'chart-bar--goal' : ''} ${
+                      day.minutes === 0 ? 'chart-bar--empty' : ''
+                    }`}
+                    style={{ height: `${day.minutes === 0 ? 6 : heightPct}%` }}
+                    title={`${day.label}: ${day.minutes} min · ${day.calories} kcal`}
+                  />
+                </div>
+                <span className={`chart-label ${day.label === 'Today' ? 'chart-label--today' : ''}`}>
+                  {day.label}
+                </span>
               </div>
-              <span className={`bar-label ${day.label === 'Today' ? 'today' : ''}`}>{day.label}</span>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );

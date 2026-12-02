@@ -44,10 +44,11 @@ export function createInitialDemoState(): SharedDemoState {
         name: 'Form & Feeling',
         location: 'Richmond',
         specialty: 'Reformer Pilates & Breathwork',
-        status: 'awaiting_review',
-        image: ASSETS.formAndFeeling,
+        status: 'approved',
+        image: '/partner-form-feeling.jpg',
         classesPerWeek: 28,
         featured: false,
+        description: 'Your neighbourhood reformer space. Small classes and considered movement, with room to grow.',
       },
       {
         id: 'partner-stillness',
@@ -55,19 +56,21 @@ export function createInitialDemoState(): SharedDemoState {
         location: 'Prahran',
         specialty: 'Reformer & Mat Pilates',
         status: 'approved',
-        image: ASSETS.studioReformer,
+        image: '/partner-core-collective.jpg',
         classesPerWeek: 34,
         featured: true,
+        description: 'A little space to reconnect. Thoughtful reformer and mat classes, experienced instructors and a warm welcome — wherever you are in your practice.',
       },
       {
         id: 'partner-light-loom',
-        name: 'Light & Loom',
-        location: 'Fitzroy',
-        specialty: 'Mobility & Recovery',
+        name: 'Still Movement',
+        location: 'South Yarra',
+        specialty: 'Strength & Reformer Pilates',
         status: 'approved',
-        image: ASSETS.studioBreath,
+        image: '/partner-still-movement.jpg',
         classesPerWeek: 22,
-        featured: true,
+        featured: false,
+        description: 'Strength without the rush. A calm, welcoming studio for mindful movement and everyday progress.',
       },
     ],
     classes: [
@@ -117,3 +120,4 @@ export function createInitialDemoState(): SharedDemoState {
     activities: [],
   };
 }
+
