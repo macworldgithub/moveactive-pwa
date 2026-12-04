@@ -5,10 +5,12 @@ import {
   Copy,
   ChevronRight,
   ClipboardCheck,
+  HelpCircle,
   Link2,
   Play,
   ShoppingBag,
   Store,
+  Users,
   UsersRound,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -181,8 +183,89 @@ function StudioProfileScreen({
 function StudioReferrals({ studioName }: { studioName: string }) {
   const [copied, setCopied] = useState('');
   const [copyError, setCopyError] = useState(false);
-  const copy = async (code: string) => { try { await navigator.clipboard.writeText(code); setCopied(code); setCopyError(false); } catch { setCopyError(true); setCopied(''); } };
-  return <div className="ma-stack"><WorkspacePageHeader studio title="Referrals." subtitle="Share your studio. Follow the connection." /><section className="ma-card referral-intro"><Link2 size={23} aria-hidden="true" /><div><h2 className="ma-card-title">A small code. A meaningful connection.</h2><p className="ma-card-subtitle">Copy a demo referral code and apply it in the User shop before checkout to record the order’s source.</p></div></section><section className="referral-grid">{[{ label: 'Your studio code', name: studioName, code: 'CORE10' }, { label: 'Your instructor code', name: 'Mia Chen', code: 'MIA10' }].map(item => <article className="ma-card referral-card" key={item.code}><img className="referral-logo" src={ASSETS.logo} alt="MoveActive" /><p>{item.label}</p><h2 className="ma-card-title">{item.name}</h2><div className="referral-code"><code>{item.code}</code><button className="icon-btn" aria-label={`Copy ${item.code}`} onClick={() => void copy(item.code)}>{copied === item.code ? <ClipboardCheck size={20} /> : <Copy size={20} />}</button></div><p>Tracks a source label in shared demo checkout.</p><button className="ma-btn-soft" onClick={() => void copy(item.code)}>{copied === item.code ? 'Code copied' : 'Copy referral code'} <Copy size={16} /></button></article>)}</section><div className="referral-copy-status" role="status">{copyError ? 'Clipboard unavailable. Select and copy the code above.' : copied ? `${copied} copied to your clipboard` : ''}</div><p className="simulation-note">To test: switch to User → Shop → add an essential → apply the code in the bag → complete demo checkout. Return to Reports to see the recorded source.</p></div>;
+  const copy = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(code);
+      setCopyError(false);
+    } catch {
+      setCopyError(true);
+      setCopied('');
+    }
+  };
+  const items = [
+    { label: 'YOUR STUDIO CODE', name: studioName, code: 'CORE10', icon: Store },
+    { label: 'YOUR INSTRUCTOR CODE', name: 'Mia Chen', code: 'MIA10', icon: Users },
+  ];
+
+  return (
+    <div className="ma-stack studio-referrals-page">
+      <WorkspacePageHeader
+        studio
+        title="Referrals."
+        subtitle="Share your studio. Follow the connection."
+      />
+
+      <section className="referral-intro-card" aria-label="About referral codes">
+        <Link2 size={21} strokeWidth={1.75} className="referral-intro-icon" aria-hidden="true" />
+        <div className="referral-intro-body">
+          <h2>A small code. A meaningful connection.</h2>
+          <p>
+            Copy a seeded referral code, then apply it in the User shop before demo checkout. It
+            becomes that demo order’s source — no real discount, commission or payout is
+            calculated.
+          </p>
+        </div>
+      </section>
+
+      <section className="referral-grid" aria-label="Referral codes">
+        {items.map(({ label, name, code, icon: Icon }) => (
+          <article className="ma-card referral-card" key={code}>
+            <div className="referral-card-top">
+              <Icon size={20} strokeWidth={1.65} className="referral-card-icon" aria-hidden="true" />
+              <span className="ma-tag-pill">Seeded demo code</span>
+            </div>
+
+            <div className="ma-eyebrow referral-eyebrow">{label}</div>
+            <h2 className="ma-card-title referral-name">{name}</h2>
+
+            <div className="referral-code">
+              <code>{code}</code>
+              <button
+                type="button"
+                className="icon-btn referral-inline-copy"
+                aria-label={`Copy ${code}`}
+                onClick={() => void copy(code)}
+              >
+                {copied === code ? <ClipboardCheck size={19} /> : <Copy size={19} strokeWidth={1.75} />}
+              </button>
+            </div>
+
+            <p className="referral-caption">Tracks a source label in shared demo checkout.</p>
+
+            <button type="button" className="ma-btn-soft referral-copy-btn" onClick={() => void copy(code)}>
+              <span>{copied === code ? 'Code copied' : 'Copy referral code'}</span>
+              {copied === code ? <ClipboardCheck size={15} /> : <Copy size={15} strokeWidth={1.75} />}
+            </button>
+          </article>
+        ))}
+      </section>
+
+      {(copyError || copied) && (
+        <div className="referral-copy-status" role="status">
+          {copyError ? 'Clipboard unavailable. Select and copy the code above.' : `${copied} copied to your clipboard`}
+        </div>
+      )}
+
+      <aside className="simulation-note referral-test-note">
+        <HelpCircle size={19} strokeWidth={1.7} aria-hidden="true" />
+        <span>
+          To test: switch to User → Shop → add an essential → apply the code in the bag → complete
+          demo checkout. Return to Reports to see the recorded source.
+        </span>
+      </aside>
+    </div>
+  );
 }
 function StudioInstructors({ studioName }: { studioName: string }) {
   const [instructor, setInstructor] = useState({ name: 'Mia Chen', focus: 'Reformer & mat Pilates instructor', introduction: 'Thoughtful movement, a little challenge and plenty of encouragement. Mia’s classes make space for every body and every starting point.' });

@@ -124,16 +124,114 @@ button svg, .simulation-note > svg { flex-shrink: 0; }
 .studio-instructor-profile > img { width: 100%; height: 300px; object-fit: cover; object-position: center 30%; }
 .studio-instructor-profile .dialog-copy { padding: 25px; }
 .studio-instructor-profile h2 { font-size: 29px; }
+.referral-intro-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px 22px;
+  border-radius: 22px;
+  background: #e9ede2;
+  border: 1px solid rgba(118, 124, 106, 0.14);
+}
+.referral-intro-icon {
+  flex-shrink: 0;
+  color: #6b7461;
+  margin-top: 4px;
+}
+.referral-intro-body h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+.referral-intro-body p {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #65635a;
+}
 .referral-grid { display: grid; gap: 20px; }
-.referral-card .ma-tag-pill { margin: 0 0 15px; }
-.referral-card > p { font-size: 10px; color: var(--ink-muted); margin-top: 14px; }
-.referral-card h2 { margin-top: 12px; }
-.referral-code { display: flex; align-items: center; justify-content: space-between; padding: 15px; margin: 22px 0; border: 1px dashed #c6baaa; border-radius: 10px; }
-.referral-code code { font-family: inherit; font-size: 23px; letter-spacing: .06em; user-select: all; }
-.referral-card .ma-btn-soft { margin-top: 18px; }
-.referral-copy-status { min-height: 18px; font-size: 11px; color: #71805d; }
+.referral-card { padding: 24px 22px; }
+.referral-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.referral-card-icon { color: #787268; flex-shrink: 0; }
+.referral-card .ma-tag-pill {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #777168;
+}
+.referral-eyebrow {
+  margin-top: 22px;
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  color: #847e74;
+}
+.referral-name {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 400;
+}
+.referral-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  margin: 20px 0 16px;
+  border: 1px dashed #d6c5ca;
+  border-radius: 14px;
+  background: #f8f4f5;
+}
+.referral-code code {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--ink-plum);
+  user-select: all;
+}
+.referral-inline-copy {
+  color: #6d4754;
+}
+.referral-inline-copy:hover {
+  background: rgba(77, 35, 50, 0.08);
+}
+.referral-caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7d776d;
+}
+.referral-copy-btn {
+  margin-top: 18px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background: #fff;
+}
+.referral-copy-status { min-height: 18px; font-size: 12px; color: #5b6d49; }
+.referral-test-note {
+  margin-top: 2px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #726d63;
+  background: #f1f0e9;
+  border: 1px solid #e7e3da;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
 /* User discovery, movement, studio directory and shop */
-.consumer-app { background: #faf9f6; min-height: 100dvh; display: flex; flex-direction: column; }
+.consumer-app { background: #faf9f6; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 .consumer-header { background: #fff; border-bottom: 1px solid var(--border-subtle); }
 .consumer-header > div { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1280px; margin: auto; min-height: 82px; padding: 15px 22px; }
 .consumer-header .brand-logo { width: 183px; }
@@ -242,11 +340,12 @@ button svg, .simulation-note > svg { flex-shrink: 0; }
 .consumer-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 45px 12px; text-align: center; color: #8a8d7d; }
 .consumer-empty h3 { margin: 22px 0 8px; font-size: 20px; color: #414237; }
 .consumer-empty p { margin: 0 0 22px; max-width: 320px; font-size: 11px; line-height: 1.8; }
-.consumer-footer { width: 100%; margin-top: 12px; background: #F3F0E9; border-top: 1px solid var(--border-subtle); color: #8c8678; padding: 32px 24px calc(92px + env(safe-area-inset-bottom)); }
+.consumer-footer { width: 100%; margin-top: 12px; background: #F3F0E9; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); color: #8c8678; padding: 28px 22px; }
 .consumer-footer-inner { max-width: 1280px; margin: 0 auto; }
-.consumer-footer img { display: block; width: 145px; opacity: .78; }
-.consumer-footer p { font-size: 11px; margin: 18px 0 10px; }
-.consumer-footer small { display: block; font-size: 10px; line-height: 1.7; }
+.consumer-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.consumer-footer img { display: block; width: 132px; opacity: 1; }
+.consumer-footer p { font-size: 11px; margin: 0; color: #7e786c; }
+.consumer-footer small { display: block; margin-top: 16px; font-size: 10px; line-height: 1.65; color: #8c8678; }
 .consumer-mobile-nav { position: fixed; z-index: 45; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: #fdfcf6f5; backdrop-filter: blur(16px); border-top: 1px solid #e4e1d7; }
 .consumer-mobile-nav button { display: grid; justify-items: center; gap: 5px; min-height: 48px; padding: 6px 0; border: 0; background: transparent; color: #a09c8c; font-size: 8px; }
 .consumer-mobile-nav button[aria-current] { color: #65404a; }
@@ -410,7 +509,7 @@ button svg, .simulation-note > svg { flex-shrink: 0; }
   .admin-content-cover, .admin-partner-cover { height: auto; aspect-ratio: 1.78; }
   .consumer-mobile-nav { display: none; }
   .consumer-app { padding-bottom: 0; }
-  .consumer-footer { padding: 36px 32px 44px; }
+  .consumer-footer { padding: 36px 32px 44px; border-bottom: 0; }
   .consumer-desktop-nav { display: flex; gap: 30px; }
   .consumer-desktop-nav button { padding: 12px 0; border: 0; background: transparent; color: #89877a; font-size: 11px; }
   .consumer-desktop-nav button[aria-current] { color: #563541; box-shadow: 0 2px #563541; }
@@ -496,7 +595,7 @@ button svg, .simulation-note > svg { flex-shrink: 0; }
 .account-heading .consumer-heading p { font-size: 10px; }
 .account-preferences h3 { font-size: 20px; }
 .account-content > section:first-child h2 { font-size: 23px; }
-.referral-card h2 { font-size: 20px; }
+.referral-card h2.referral-name { font-size: 22px; }
 .studio-map-section { margin-bottom: 28px; }
 .studio-map-section > .ma-eyebrow { display: block; margin-bottom: 12px; }
 .studio-map-section .map-area { font-size: 10px; letter-spacing: 0; }
