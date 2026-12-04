@@ -5,15 +5,24 @@ import sharp from 'sharp';
 const publicDir = path.resolve(process.cwd(), 'public');
 fs.mkdirSync(publicDir, { recursive: true });
 
-// Use the same official wordmark as the app instead of the older workout icon.
-const wordmark = fs.readFileSync(path.resolve('src/assets/moveactive-logo.png')).toString('base64');
 function buildIconSvg({ maskable = false } = {}) {
-  const width = maskable ? 352 : 432;
-  const x = (512 - width) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
-    <rect width="512" height="512" rx="${maskable ? 0 : 104}" fill="#f8f7f4"/>
-    <image x="${x}" y="204" width="${width}" height="104" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${wordmark}"/>
-  </svg>`;
+  const rx = maskable ? 0 : 112;
+  const fontSize = maskable ? 70 : 86;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="${rx}" fill="#f8f7f4"/>
+  <text
+    x="256"
+    y="280"
+    text-anchor="middle"
+    font-family="Plus Jakarta Sans, Inter, system-ui, -apple-system, sans-serif"
+    font-size="${fontSize}"
+    letter-spacing="-2"
+    fill="#181715"
+  >
+    <tspan font-weight="700">Move</tspan><tspan font-weight="300">Active</tspan>
+  </text>
+</svg>`;
 }
 
 const standardSvg = buildIconSvg({ maskable: false });
@@ -29,4 +38,4 @@ await Promise.all([
   sharp(Buffer.from(maskableSvg)).resize(512, 512).png().toFile(path.join(publicDir, 'pwa-maskable-512x512.png')),
 ]);
 
-console.log('Generated PWA icons in public/');
+console.log('Generated MoveActive PWA icons in public/');

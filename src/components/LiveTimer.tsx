@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { CATEGORIES, CATEGORY_LIST, toLocalDateISO } from '../data/presets';
 import type { ActivityCategory, WorkoutEntry } from '../types/activity';
@@ -23,18 +23,29 @@ export function LiveTimer({ onSaveWorkout }: LiveTimerProps) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [running, setRunning] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const accumulatedMsRef = useRef(0);
 
   useEffect(() => {
     if (!running) return;
-    const startedAt = Date.now() - elapsedSec * 1000;
+    const startedAt = Date.now();
     const id = window.setInterval(() => {
-      setElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+      const totalMs = accumulatedMsRef.current + (Date.now() - startedAt);
+      setElapsedSec(Math.floor(totalMs / 1000));
     }, 250);
-    return () => window.clearInterval(id);
+    return () => {
+      accumulatedMsRef.current += Date.now() - startedAt;
+      window.clearInterval(id);
+    };
   }, [running]);
 
   const meta = CATEGORIES[category];
   const estimatedCalories = Math.max(0, Math.round((elapsedSec / 60) * meta.kcalPerMin));
+
+  const handleReset = () => {
+    setRunning(false);
+    accumulatedMsRef.current = 0;
+    setElapsedSec(0);
+  };
 
   const handleFinishAndSave = () => {
     const minutes = Math.max(1, Math.round(elapsedSec / 60));
@@ -47,8 +58,7 @@ export function LiveTimer({ onSaveWorkout }: LiveTimerProps) {
       dateISO: toLocalDateISO(),
       notes: `Tracked with live timer (${formatClock(elapsedSec)}).`,
     });
-    setRunning(false);
-    setElapsedSec(0);
+    handleReset();
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 3000);
   };
@@ -96,10 +106,7 @@ export function LiveTimer({ onSaveWorkout }: LiveTimerProps) {
         <button
           type="button"
           className="btn btn--secondary"
-          onClick={() => {
-            setRunning(false);
-            setElapsedSec(0);
-          }}
+          onClick={handleReset}
           disabled={elapsedSec === 0 && !running}
         >
           <RotateCcw size={16} />

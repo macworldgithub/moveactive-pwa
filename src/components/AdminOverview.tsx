@@ -226,7 +226,7 @@ export function AdminOverview({
           <span>View all</span>
           <ArrowUpRight size={15} strokeWidth={1.8} />
         </button>
-
+              
         {activities.length === 0 ? (
           <div className="ma-empty-state">
             <div className="ma-empty-icon-box" aria-hidden="true">
@@ -301,6 +301,7 @@ export function AdminOverview({
             <p className="ma-empty-copy">
               Every seeded studio has been approved in this demo.
             </p>
+
           </div>
         )}
       </section>
