@@ -16,10 +16,3 @@ export function AdminPartners({ partners, onApprovePartner, onToggleFeature }: A
 
 
 
-<<<<<<< HEAD
-
-
-
-
-=======
->>>>>>> 388ab0e3c05df12c07c23e89109639af01a40d0e
